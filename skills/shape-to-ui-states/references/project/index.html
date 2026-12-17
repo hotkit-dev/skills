@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape to UI States</title>
+<style id="scene-theme">:root { --bg: #EFEFEB; --shape: #0B0B0B; --on-shape: #FFFFFF; --panel: #FFFFFF; --on-panel: #0B0B0B; --muted: #6B6B66; --accent: #2E2E2B; --on-accent: #FFFFFF; --art: linear-gradient(135deg, #FF9A3C 0%, #F2557A 55%, #8B5CF6 100%); }</style>
+<style>
+/* Contract:
+   1. Root .su has data-scene and a fixed 1080x1080 size. A camera (.cam) scales one world around the centre.
+   2. One shape (.shape) carries every state. Its width, height, radius and colour are computed from time.
+      Each state is a layer (data-box) inside the shape, laid out at that state's final size and centred,
+      so the shape clips it while morphing. A layer is display:none whenever it is invisible.
+   3. Every visible text is a data-slot with a fixed width, one line, overflow hidden. Mirrors of the tab
+      labels carry the same data-slot and are refreshed from the first one on every seek.
+   4. All motion is computed in onSeek(ms) from the time alone: closed-form springs, one per change of
+      target, summed. No CSS transitions, no timers, no Math.random, no state carried between frames.
+   5. The last frame equals the first frame (shape, camera and cursor), so the clip loops.
+   6. Fonts are bundled in assets/. No remote URLs. */
+@font-face { font-family: "Geist"; font-weight: 100 900; src: url("assets/geist-var.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 400; src: url("assets/space-mono-400.woff2") format("woff2"); }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+.su { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); font-family: "Geist", sans-serif; font-weight: 600; }
+.su * { box-sizing: border-box; }
+.cam { position: absolute; left: 1270px; top: 540px; width: 0; height: 0; }
+.shape { position: absolute; overflow: hidden; }
+.layer { position: absolute; left: 0; top: 0; display: none; }
+.t { position: absolute; display: block; white-space: nowrap; overflow: hidden; }
+.mono { font-family: "Space Mono", monospace; font-weight: 400; }
+svg { display: block; }
+.blob { position: absolute; display: none; }
+.cursor { position: absolute; left: 0; top: 0; width: 54px; height: 54px; transform-origin: 5.4px 3.6px; }
+
+/* states, world units (the camera scales them) */
+#l-btn { width: 200px; height: 64px; color: var(--on-shape); }
+#l-btn .t { left: 16px; top: 0; width: 168px; line-height: 64px; font-size: 21px; text-align: center; letter-spacing: -.01em; }
+#l-load { width: 64px; height: 64px; }
+#l-check { width: 64px; height: 64px; }
+#l-island { width: 232px; height: 72px; color: var(--on-shape); }
+#l-island .art { position: absolute; left: 14px; top: 14px; width: 44px; height: 44px; border-radius: 11px; background: var(--art, var(--accent)); }
+#l-island .t { left: 70px; top: 0; width: 104px; line-height: 72px; font-size: 15px; }
+#l-island .bars { position: absolute; left: 186px; top: 24px; width: 30px; height: 24px; }
+#l-island .bars i { position: absolute; bottom: 0; width: 4px; border-radius: 2px; background: var(--on-shape); }
+#l-player { width: 360px; height: 216px; color: var(--on-shape); }
+#l-player .art { position: absolute; left: 20px; top: 20px; width: 60px; height: 60px; border-radius: 14px; background: var(--art, var(--accent)); }
+#l-player .title { left: 96px; top: 26px; width: 244px; font-size: 16.5px; line-height: 24px; letter-spacing: -.01em; }
+#l-player .sub { left: 96px; top: 52px; width: 244px; font-size: 13px; font-weight: 400; line-height: 18px; color: color-mix(in srgb, var(--on-shape) 55%, transparent); }
+#l-player .track { position: absolute; left: 24px; top: 114px; width: 312px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--on-shape) 20%, transparent); }
+#l-player .fill { position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px; background: var(--on-shape); }
+#l-player .knob { position: absolute; top: -5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 8px; background: var(--on-shape); }
+#l-player .time { top: 128px; width: 100px; font-size: 11px; line-height: 16px; color: color-mix(in srgb, var(--on-shape) 55%, transparent); }
+#l-player .ctl { position: absolute; top: 160px; width: 40px; height: 40px; }
+#l-vol { height: 56px; color: var(--on-shape); }
+#l-vol .spk { position: absolute; left: 20px; top: 17px; width: 22px; height: 22px; }
+#l-vol .track { position: absolute; left: 60px; top: 24px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--on-shape) 20%, transparent); }
+#l-vol .fill { position: absolute; left: 0; top: 0; height: 8px; border-radius: 4px; background: var(--on-shape); }
+#l-toggle { width: 150px; height: 80px; }
+#l-tabs { width: 420px; height: 64px; }
+#l-tabs .t { top: 0; width: 120px; line-height: 64px; font-size: 18px; text-align: center; }
+#l-chart { width: 400px; height: 300px; color: var(--on-panel); }
+#l-chart .tab { top: 16px; width: 52px; line-height: 28px; font-size: 11px; text-align: center; }
+#l-chart .val { left: 24px; top: 54px; width: 200px; height: 52px; font-size: 41px; line-height: 52px; font-weight: 700; letter-spacing: -.045em; }
+#l-chart .lab { left: 26px; top: 106px; width: 200px; font-size: 13px; font-weight: 400; line-height: 18px; color: var(--muted); }
+#l-chart .plot { position: absolute; left: 24px; top: 144px; width: 352px; height: 136px; overflow: visible; }
+#l-chart .grid { position: absolute; left: 24px; width: 352px; height: 1px; background: color-mix(in srgb, var(--on-panel) 8%, transparent); }
+#l-chart .guide { position: absolute; top: 144px; width: 1px; height: 136px; background: color-mix(in srgb, var(--on-panel) 22%, transparent); }
+#l-chart .tip { position: absolute; width: 72px; height: 26px; border-radius: 8px; background: var(--shape); }
+#l-chart .tip .t { left: 4px; top: 0; width: 64px; font-size: 12px; line-height: 26px; text-align: center; color: var(--on-shape); }
+#l-chart .dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 5px; background: var(--panel); border: 2.5px solid var(--on-panel); }
+#l-pal { width: 420px; height: 290px; color: var(--on-panel); }
+#l-pal .sicon { position: absolute; left: 20px; top: 19px; width: 18px; height: 18px; color: var(--muted); }
+#l-pal .hint { left: 48px; top: 0; width: 280px; font-size: 16px; font-weight: 400; line-height: 56px; color: var(--muted); }
+#l-pal .q { left: 48px; top: 0; width: 280px; font-size: 16px; line-height: 56px; }
+#l-pal .caret { position: absolute; top: 18px; width: 2px; height: 20px; background: var(--accent); }
+#l-pal .kbd { position: absolute; left: 340px; top: 16px; width: 62px; height: 24px; border-radius: 6px; background: color-mix(in srgb, var(--on-panel) 7%, transparent); }
+#l-pal .kbd .t { left: 4px; top: 0; width: 54px; font-size: 10px; line-height: 24px; text-align: center; color: var(--muted); }
+#l-pal .div { position: absolute; left: 0; top: 56px; width: 420px; height: 1px; background: color-mix(in srgb, var(--on-panel) 9%, transparent); }
+#l-pal .hl { position: absolute; left: 8px; width: 404px; height: 40px; border-radius: 10px; }
+#l-pal .row { position: absolute; left: 8px; width: 404px; height: 40px; }
+#l-pal .row svg { position: absolute; left: 14px; top: 12px; width: 16px; height: 16px; }
+#l-pal .row .t { left: 42px; top: 0; width: 346px; font-size: 16px; font-weight: 500; line-height: 40px; }
+#l-toast { width: 340px; height: 68px; color: var(--on-shape); }
+#l-toast .ic { position: absolute; left: 18px; top: 18px; width: 32px; height: 32px; border-radius: 16px; background: var(--accent); color: var(--on-accent); }
+#l-toast .ic svg { position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; }
+#l-toast .t { left: 62px; top: 0; width: 262px; font-size: 17px; line-height: 68px; letter-spacing: -.01em; }
+.su .editorial{position:absolute;left:96px;top:300px;width:620px;color:var(--on-panel)}.su .editorial h1{font-size:100px;line-height:1.05;letter-spacing:-.04em;margin:0 0 48px}.su .editorial p{font-size:28px;line-height:1.5;max-width:500px;margin:0;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="su" data-scene><div class="editorial"><h1>One shape.<br>Every state.</h1><p>Button, player, controls and commands.<br>A continuous interface in motion.</p></div>
+  <div class="cam" id="cam">
+    <div class="shape" id="shape">
+      <div class="blob" id="blob"></div>
+
+      <div class="layer" id="l-btn" data-box="button">
+        <span class="t" data-slot="button-label">Render</span>
+      </div>
+
+      <div class="layer" id="l-load" data-box="loader">
+        <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="16" fill="none" stroke="var(--on-shape)" stroke-opacity=".2" stroke-width="4"/><circle id="arc" cx="32" cy="32" r="16" fill="none" stroke="var(--on-shape)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="28 100"/></svg>
+      </div>
+
+      <div class="layer" id="l-check" data-box="check">
+        <svg width="64" height="64" viewBox="0 0 64 64"><path id="tick" d="M21 33 L29 41 L44 25" fill="none" stroke="var(--on-accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/></svg>
+      </div>
+
+      <div class="layer" id="l-island" data-box="island">
+        <div class="art"></div>
+        <span class="t" data-slot="island-label">Exporting</span>
+        <div class="bars"><i style="left:0"></i><i style="left:8px"></i><i style="left:16px"></i><i style="left:24px"></i></div>
+      </div>
+
+      <div class="layer" id="l-player" data-box="player">
+        <div class="art"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="13" fill="none" stroke="var(--on-accent)" stroke-width="2.5"/><circle cx="30" cy="30" r="4" fill="var(--on-accent)"/></svg></div>
+        <span class="t title" data-slot="player-title">Late Shift Demo</span>
+        <span class="t sub" data-slot="player-sub">built frame by frame</span>
+        <div class="track"><div class="fill" id="pfill"></div><div class="knob" id="pknob"></div></div>
+        <span class="t time mono" style="left:24px" data-slot="player-time">1:04</span>
+        <span class="t time mono" style="left:236px;text-align:right" data-slot="player-remain">-2:31</span>
+        <div class="ctl" style="left:104px"><svg width="40" height="40" viewBox="0 0 40 40" fill="var(--on-shape)"><rect x="12" y="13" width="3" height="14" rx="1"/><path d="M28 13 L17 20 L28 27 Z"/></svg></div>
+        <div class="ctl" style="left:160px">
+          <svg id="play" style="position:absolute" width="40" height="40" viewBox="0 0 40 40" fill="var(--on-shape)"><path d="M14 10 L30 20 L14 30 Z" stroke="var(--on-shape)" stroke-width="2" stroke-linejoin="round"/></svg>
+          <svg id="pause" style="position:absolute" width="40" height="40" viewBox="0 0 40 40" fill="var(--on-shape)"><rect x="12" y="10" width="5.5" height="20" rx="1.5"/><rect x="22.5" y="10" width="5.5" height="20" rx="1.5"/></svg>
+        </div>
+        <div class="ctl" style="left:216px"><svg width="40" height="40" viewBox="0 0 40 40" fill="var(--on-shape)"><rect x="25" y="13" width="3" height="14" rx="1"/><path d="M12 13 L23 20 L12 27 Z"/></svg></div>
+      </div>
+
+      <div class="layer" id="l-vol" data-box="volume">
+        <svg class="spk" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H7 L12 4 V18 L7 14 H3 Z" fill="currentColor"/><path id="wave1" d="M15 8.5 Q17 11 15 13.5"/><path id="wave2" d="M17.5 6 Q21 11 17.5 16"/></svg>
+        <div class="track" id="vtrack"><div class="fill" id="vfill"></div></div>
+      </div>
+
+      <div class="layer" id="l-toggle" data-box="toggle"></div>
+
+      <div class="layer" id="l-tabs" data-box="tabs">
+        <span class="t tl" style="left:14px" data-slot="tab-1">Today</span>
+        <span class="t tl" style="left:150px" data-slot="tab-2">Week</span>
+        <span class="t tl" style="left:286px" data-slot="tab-3">Quarter</span>
+      </div>
+
+      <div class="layer" id="l-chart" data-box="chart">
+        <span class="t tab ct" style="left:216px" data-slot="tab-1">Today</span>
+        <span class="t tab ct" style="left:272px" data-slot="tab-2">Week</span>
+        <span class="t tab ct" style="left:328px" data-slot="tab-3">Quarter</span>
+        <div class="t val" id="v1wrap"><span class="t" style="left:0;top:0;width:200px" data-slot="chart-value">48,915</span></div>
+        <div class="t val" id="v2wrap"><span class="t" style="left:0;top:0;width:200px" data-slot="chart-value-2">12,377</span></div>
+        <span class="t lab" data-slot="chart-label">new signups</span>
+        <div class="grid" style="top:178px"></div><div class="grid" style="top:212px"></div><div class="grid" style="top:246px"></div><div class="grid" style="top:280px"></div>
+        <div class="guide" id="guide"></div>
+        <svg class="plot" viewBox="0 0 352 136"><clipPath id="reveal"><rect id="clipr" x="-4" y="-20" width="0" height="176"/></clipPath><path id="area" fill="var(--accent)" fill-opacity=".12" clip-path="url(#reveal)"/><path id="line" fill="none" stroke="var(--on-panel)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>
+        <div class="dot" id="dot"></div>
+        <div class="tip" id="tip"><span class="t" data-slot="chart-tip">+18%</span></div>
+      </div>
+
+      <div class="layer" id="l-pal" data-box="palette">
+        <svg class="sicon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 L16 16"/></svg>
+        <span class="t hint" id="hint" data-slot="palette-hint">Search actions</span>
+        <span class="t q" id="q" data-slot="palette-query">ship</span>
+        <div class="caret" id="caret"></div>
+        <div class="kbd"><span class="t" data-slot="palette-key">Ctrl K</span></div>
+        <div class="div"></div>
+        <div class="hl" id="hl"></div>
+        <div class="row" id="r1"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M8 5.5 V10.5 M5.5 8 H10.5"/></svg><span class="t" data-slot="palette-1">New scene</span></div>
+        <div class="row" id="r2"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 3 H4 A2 2 0 0 0 2 5 V11"/></svg><span class="t" data-slot="palette-2">Duplicate layer</span></div>
+        <div class="row" id="r3"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.5"/></svg><span class="t" data-slot="palette-3">Motion blur</span></div>
+        <div class="row" id="r4"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 C4 4 12 4 14 8 C12 12 4 12 2 8 Z"/><circle cx="8" cy="8" r="1.8"/></svg><span class="t" data-slot="palette-4">Ship preview</span></div>
+        <div class="row" id="r5"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8 H12.5 M9 4.5 L12.5 8 L9 11.5"/></svg><span class="t" data-slot="palette-5">Ship to production</span></div>
+      </div>
+
+      <div class="layer" id="l-toast" data-box="toast">
+        <div class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5 L6.5 11.5 L12.5 5"/></svg></div>
+        <span class="t" data-slot="toast-text">Shipped to production</span>
+      </div>
+    </div>
+  </div>
+  <svg class="cursor" id="cursor" viewBox="0 0 30 30"><path d="M3 2 L3 24 L9 18.5 L13 27 L17 25.2 L13 17 L21 17 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+</div>
+<script src="runtime.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- springs: closed-form step response; a value with many targets is a sum of springs
+  function S(tau, w, z) {
+    if (tau <= 0) return 0;
+    var wd = w * Math.sqrt(1 - z * z);
+    return 1 - Math.exp(-z * w * tau) * (Math.cos(wd * tau) + (z * w / wd) * Math.sin(wd * tau));
+  }
+  function tr(keys, t, w, z) {
+    w = w || 22; z = z || 0.8;
+    var v = keys[0][1];
+    for (var i = 1; i < keys.length; i++) {
+      if (t <= keys[i][0]) break;
+      v += (keys[i][1] - keys[i - 1][1]) * S((t - keys[i][0]) / 1000, w, z);
+    }
+    return v;
+  }
+  function cl(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function vis(t, a, b, f) { f = f || 150; return cl((t - a) / f) * (1 - cl((t - b) / f)); }
+  function bump(t, at, len) { var x = (t - at) / len; return x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x); }
+  function mix(a, b, p) { return "color-mix(in srgb, " + a + " " + (cl(p) * 100).toFixed(2) + "%, " + b + ")"; }
+
+  // ---------- timeline (ms). Twelve states on a ~120 BPM grid, 14 s, last frame = first frame.
+  var GEO = [ // time, width, height, radius, camera, panel mix, accent mix
+    [0, 200, 64, 32, 2.4, 0, 0],      // button
+    [480, 64, 64, 32, 2.4, 0, 0],     // loader
+    [900, 64, 64, 32, 2.5, 0, 1],     // check
+    [1140, 232, 72, 36, 2.3, 0, 0],   // dynamic island
+    [1650, 360, 216, 30, 2.1, 0, 0],  // player (+ scrub)
+    [3650, 400, 56, 28, 2.0, 0, 0],   // volume slider
+    [5150, 150, 80, 40, 2.5, 0, 0],   // toggle
+    [5450, 150, 80, 40, 2.5, 0, 1],   //   toggle on
+    [6050, 420, 64, 32, 2.0, 1, 0],   // tabs
+    [7150, 400, 300, 24, 1.85, 1, 0], // chart
+    [9700, 420, 290, 20, 1.8, 1, 0],  // command palette
+    [10750, 420, 156, 20, 1.8, 1, 0], //   filtered
+    [11650, 340, 68, 34, 2.05, 0, 0], // toast
+    [12450, 200, 64, 32, 2.4, 0, 0]   // back to the button
+  ];
+  function col(i) { return GEO.map(function (g) { return [g[0], g[i]]; }); }
+  var KW = col(1), KH = col(2), KR = col(3), KC = col(4), KP = col(5), KA = col(6);
+  var CLICKS = [450, 2350, 5450, 6650, 6950, 9050, 11350];
+
+  // player and volume geometry (world units relative to the shape centre)
+  var PT = { x0: -156, w: 312, y: 9 };           // player progress track
+  var VT = { x0: -140, w: 316 };                  // volume track (at the resting width of 400)
+  // chart geometry
+  var A = [.16, .24, .2, .31, .27, .38, .34, .47, .42, .56, .6, .72, .88];
+  var B = [.5, .57, .47, .55, .62, .51, .58, .66, .54, .6, .68, .57, .63];
+  var NP = A.length - 1;
+  function px(i) { return i / NP * 352; }
+  function py(v) { return 128 - v * 116; }
+
+  // cursor keys in world units (camera applied at draw time)
+  var CUR = [
+    [0, 95, 75], [150, 50, 12], [650, 80, 58], [1250, 118, 82],
+    [1900, 40, 96], [2080, 4, 74],                        // play button (click 2350)
+    [2480, PT.x0 + .22 * PT.w, PT.y + 2],                  // grab the scrub knob
+    [2760, PT.x0 + .52 * PT.w, PT.y + 2], [2980, PT.x0 + .82 * PT.w, PT.y + 2],
+    [3720, VT.x0 + .82 * VT.w, 3],                         // the bar is now the volume slider
+    [4000, VT.x0 + .1 * VT.w, 3], [4330, VT.x0 + VT.w + 54, 3],   // drag down, then past max
+    [5020, 70, 40], [5250, 4, 14],                         // toggle (click 5450)
+    [5800, -40, 30], [6280, 0, 10],                        // tab 2 (click 6650)
+    [6800, 136, 10],                                       // tab 3 (click 6950)
+    [7300, 150, 70],
+    [7750, -200 + 24 + px(2), -150 + 144 + py(A[2]) + 8]
+  ];
+  // hover sweep along the line
+  for (var hi = 3; hi <= 11; hi++) CUR.push([7750 + (hi - 2) * 105, -200 + 24 + px(hi), -150 + 144 + py(A[hi]) + 8]);
+  CUR.push([8850, 120, -60], [8950, 100, -114]);  // week tab in the card header (click 9050)
+  CUR.push([9450, 150, 40], [9800, 168, 170], [11000, 172, 176], [11700, 140, 96], [12500, 95, 75]);
+  var CX = CUR.map(function (k) { return [k[0], k[1]]; }), CY = CUR.map(function (k) { return [k[0], k[2]]; });
+
+  // blob: toggle knob -> tab indicator -> chart tab indicator. Two edges on two springs (leading edge faster).
+  var BL = [[0, -67], [5450, 3], [6050, -204], [6650, -68], [6950, 68], [7150, 128], [9050, 72]];
+  var BR = [[0, -3], [5450, 67], [6050, -68], [6650, 68], [6950, 204], [7150, 184], [9050, 128]];
+  var BY = [[0, 0], [7150, -120]];
+  var BH = [[0, 64], [6050, 52], [7150, 26]];
+  var BD = [[0, 0], [6050, 1]];
+  var HLY = [[0, 64 + 120], [10750, 64], [11100, 104]];
+
+  var el = {
+    cam: $("cam"), shape: $("shape"), blob: $("blob"), cursor: $("cursor"),
+    btn: $("l-btn"), load: $("l-load"), check: $("l-check"), island: $("l-island"), player: $("l-player"),
+    vol: $("l-vol"), toggle: $("l-toggle"), tabs: $("l-tabs"), chart: $("l-chart"), pal: $("l-pal"), toast: $("l-toast")
+  };
+  var bars = document.querySelectorAll("#l-island .bars i");
+  var tabLabels = document.querySelectorAll("#l-tabs .tl"), chartTabs = document.querySelectorAll("#l-chart .ct");
+
+  function syncMirrors() {
+    var seen = {};
+    document.querySelectorAll("[data-slot]").forEach(function (n) {
+      var k = n.getAttribute("data-slot");
+      if (!(k in seen)) seen[k] = n.textContent; else if (n.textContent !== seen[k]) n.textContent = seen[k];
+    });
+  }
+
+  function layer(node, op, curW, curH, ownW, ownH) {
+    if (op <= 0.001) { node.style.display = "none"; return false; }
+    node.style.display = "block";
+    node.style.opacity = op.toFixed(3);
+    node.style.filter = op < 0.999 ? "blur(" + ((1 - op) * 7).toFixed(2) + "px)" : "none";
+    node.style.left = ((curW - ownW) / 2).toFixed(2) + "px";
+    node.style.top = ((curH - ownH) / 2).toFixed(2) + "px";
+    node.style.transform = "scale(" + (0.95 + 0.05 * op).toFixed(4) + ")";
+    return true;
+  }
+
+  function smoothPath(vals) {
+    var p = vals.map(function (v, i) { return [px(i), py(v)]; });
+    var d = "M" + p[0][0].toFixed(2) + " " + p[0][1].toFixed(2);
+    for (var i = 0; i < p.length - 1; i++) {
+      var p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      d += " C" + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(2) + " " + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(2) +
+        " " + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(2) + " " + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(2) +
+        " " + p2[0].toFixed(2) + " " + p2[1].toFixed(2);
+    }
+    return d;
+  }
+
+  function frame(t) {
+    syncMirrors();
+    var cam = tr(KC, t, 16, 0.9);
+    var w = tr(KW, t), h = tr(KH, t), r = tr(KR, t);
+    var pm = tr(KP, t, 18, 0.95), am = tr(KA, t, 40, 0.95);
+
+    // cursor (world -> screen) and drags
+    var cx = tr(CX, t), cy = tr(CY, t);
+    var vHeld = t >= 3950 && t < 4950, pHeld = t >= 2700 && t < 3400;
+
+    // volume: past max the shape stretches; on release it springs back from wherever it was
+    var over = 0;
+    if (vHeld) over = Math.max(0, cx - (VT.x0 + VT.w));
+    else if (t >= 4950) over = Math.max(0, tr(CX, 4950) - (VT.x0 + VT.w)) * (1 - S((t - 4950) / 1000, 20, 0.6));
+    var stretch = over * 0.42;
+    w += stretch; h -= stretch * 0.08;
+
+    var press = 0;
+    for (var i = 0; i < CLICKS.length; i++) press = Math.max(press, bump(t, CLICKS[i], 180));
+
+    el.cam.style.transform = "scale(" + cam.toFixed(4) + ")";
+    var s = el.shape.style;
+    s.width = w.toFixed(2) + "px"; s.height = h.toFixed(2) + "px";
+    s.left = (-w / 2).toFixed(2) + "px"; s.top = (-h / 2).toFixed(2) + "px";
+    s.borderRadius = Math.min(r, h / 2, w / 2).toFixed(2) + "px";
+    s.background = mix("var(--accent)", mix("var(--panel)", "var(--shape)", pm), am);
+    s.boxShadow = "0 " + (6 + 6 * pm).toFixed(1) + "px " + (18 + 14 * pm).toFixed(1) + "px rgba(10,14,22," + (0.16 + 0.04 * pm).toFixed(3) + ")";
+    s.transform = "scale(" + (1 - 0.035 * press).toFixed(4) + ")";
+
+    // 01 button (also the last state)
+    layer(el.btn, Math.max(vis(t, -1000, 400, 130), vis(t, 12560, 99999, 200)), w, h, 200, 64);
+
+    // 02 loader
+    if (layer(el.load, vis(t, 540, 840, 110), w, h, 64, 64)) {
+      $("arc").setAttribute("transform", "rotate(" + ((t - 560) * 0.72).toFixed(1) + " 32 32)");
+    }
+    // 03 check
+    if (layer(el.check, vis(t, 880, 1130, 100), w, h, 64, 64)) {
+      $("tick").setAttribute("stroke-dashoffset", (1 - cl((t - 890) / 130)).toFixed(3));
+    }
+    // 04 island
+    if (layer(el.island, vis(t, 1300, 1640, 150), w, h, 232, 72)) {
+      for (var b = 0; b < 4; b++) {
+        var hh = 8 + 16 * Math.abs(Math.sin(t / 130 + b * 1.3)) * cl((t - 1300) / 200);
+        bars[b].style.height = hh.toFixed(1) + "px";
+      }
+    }
+    // 05 player + 06 scrub
+    if (layer(el.player, vis(t, 1820, 3560, 170), w, h, 360, 216)) {
+      var pv = .22;
+      if (pHeld) pv = cl((cx - PT.x0) / PT.w);
+      else if (t >= 3400) pv = cl((tr(CX, 3400) - PT.x0) / PT.w);
+      $("pfill").style.width = (pv * PT.w).toFixed(2) + "px";
+      $("pknob").style.left = (pv * PT.w).toFixed(2) + "px";
+      $("pknob").style.transform = "scale(" + (pHeld ? 1.25 : 1).toFixed(2) + ")";
+      var pp = cl((t - 2380) / 160);
+      $("play").style.opacity = (1 - pp).toFixed(3); $("play").style.transform = "scale(" + (1 - 0.4 * pp).toFixed(3) + ")";
+      $("pause").style.opacity = pp.toFixed(3); $("pause").style.transform = "scale(" + (0.6 + 0.4 * pp).toFixed(3) + ")";
+    }
+    // 07 volume
+    el.vol.style.width = w.toFixed(2) + "px";
+    if (layer(el.vol, vis(t, 3760, 5000, 160), w, h, w, 56)) {
+      var tw = VT.w + stretch;
+      var vv = .82;
+      if (vHeld) vv = cl((cx - VT.x0) / VT.w);
+      else if (t >= 4950) vv = 1;
+      $("vtrack").style.width = tw.toFixed(2) + "px";
+      $("vfill").style.width = (vv >= 1 ? tw : vv * VT.w).toFixed(2) + "px";
+      $("wave1").style.opacity = cl(vv * 4).toFixed(2);
+      $("wave2").style.opacity = cl((vv - .45) * 4).toFixed(2);
+    }
+    // 08 toggle, 09 tabs, 10 chart share the blob
+    var blobOp = vis(t, 5180, 9560, 160);
+    layer(el.toggle, vis(t, 5180, 6120, 120), w, h, 150, 80);
+    var tabsOn = layer(el.tabs, vis(t, 6150, 7150, 150), w, h, 420, 64);
+    var chartOn = layer(el.chart, vis(t, 7330, 9560, 180), w, h, 400, 300);
+    if (blobOp > 0.001) {
+      var L, R;
+      // leading edge rides a fast spring, trailing edge a slow one, so the blob stretches as it travels
+      var dir = (t > 9050) ? -1 : 1;
+      L = tr(BL, t, dir > 0 ? 13 : 26, 0.82); R = tr(BR, t, dir > 0 ? 26 : 13, 0.82);
+      var bh = tr(BH, t, 18, 0.9), by = tr(BY, t, 18, 0.9), bd = tr(BD, t, 18, 0.95);
+      var bs = el.blob.style;
+      bs.display = "block"; bs.opacity = blobOp.toFixed(3);
+      bs.left = (w / 2 + L).toFixed(2) + "px"; bs.width = Math.max(0, R - L).toFixed(2) + "px";
+      bs.top = (h / 2 + by - bh / 2).toFixed(2) + "px"; bs.height = bh.toFixed(2) + "px";
+      bs.borderRadius = (bh / 2).toFixed(2) + "px";
+      bs.background = mix("var(--shape)", "var(--panel)", bd);
+      bs.boxShadow = "0 2px 6px rgba(10,14,22," + (0.18 * (1 - bd)).toFixed(3) + ")";
+      var mid = (L + R) / 2;
+      if (tabsOn) tabLabels.forEach(function (n, k) {
+        var sel = cl(1 - Math.abs(mid - (-136 + 136 * k)) / 90);
+        n.style.color = mix("var(--on-shape)", "var(--muted)", sel);
+      });
+      if (chartOn) chartTabs.forEach(function (n, k) {
+        var sel = cl(1 - Math.abs(mid - (44 + 56 * k)) / 40);
+        n.style.color = mix("var(--on-shape)", "var(--muted)", sel);
+      });
+    } else el.blob.style.display = "none";
+
+    if (chartOn) {
+      var m = tr([[0, 0], [9100, 1]], t, 16, 0.9);
+      var vals = A.map(function (a, k) { return a + (B[k] - a) * m; });
+      var d = smoothPath(vals);
+      var draw = cl((t - 7450) / 600);
+      draw = 1 - Math.pow(1 - draw, 3);
+      $("line").setAttribute("d", d);
+      $("line").setAttribute("stroke-dasharray", draw.toFixed(4) + " 2");
+      $("area").setAttribute("d", d + " L352 136 L0 136 Z");
+      $("clipr").setAttribute("width", (draw * 360).toFixed(2));
+      // big number rolls in, then swaps after the tab click
+      var v1 = cl((t - 7420) / 260) * (1 - cl((t - 9080) / 160)), v2 = cl((t - 9180) / 260);
+      var w1 = $("v1wrap").style, w2 = $("v2wrap").style;
+      w1.display = v1 > 0.001 ? "block" : "none"; w1.opacity = v1.toFixed(3);
+      w1.transform = "translateY(" + ((1 - v1) * (t < 9080 ? 18 : -18)).toFixed(2) + "px)"; w1.filter = v1 < 0.999 ? "blur(" + ((1 - v1) * 6).toFixed(2) + "px)" : "none";
+      w2.display = v2 > 0.001 ? "block" : "none"; w2.opacity = v2.toFixed(3);
+      w2.transform = "translateY(" + ((1 - v2) * 18).toFixed(2) + "px)"; w2.filter = v2 < 0.999 ? "blur(" + ((1 - v2) * 6).toFixed(2) + "px)" : "none";
+      // hover tooltip follows the cursor along the line
+      var tipOp = vis(t, 7880, 8860, 120);
+      var hx = cl((cx + 200 - 24) / 352) * NP, i0 = Math.floor(hx), i1 = Math.min(NP, i0 + 1), f = hx - i0;
+      var yv = py(vals[i0] + (vals[i1] - vals[i0]) * f);
+      var gx = 24 + px(hx), gy = 144 + yv;
+      ["tip", "dot", "guide"].forEach(function (id) { $(id).style.display = tipOp > 0.001 ? "block" : "none"; $(id).style.opacity = tipOp.toFixed(3); });
+      $("guide").style.left = gx.toFixed(2) + "px";
+      $("dot").style.left = gx.toFixed(2) + "px"; $("dot").style.top = gy.toFixed(2) + "px";
+      $("tip").style.left = Math.min(400 - 76, Math.max(4, gx - 36)).toFixed(2) + "px"; $("tip").style.top = (gy - 40).toFixed(2) + "px";
+    }
+
+    // 11 command palette: type to filter, move the highlight, enter
+    el.pal.style.height = h.toFixed(2) + "px";
+    if (layer(el.pal, vis(t, 9880, 11520, 170), w, h, 420, h)) {
+      var q = $("q"), text = q.textContent, n = text.length;
+      var rate = Math.min(90, 420 / Math.max(1, n));
+      var typed = t < 10330 ? 0 : Math.min(n, Math.floor((t - 10330) / rate) + 1);
+      $("hint").style.display = typed ? "none" : "block";
+      q.style.display = typed ? "block" : "none";
+      var caretX = 48;
+      if (typed && q.firstChild) {
+        var rg = document.createRange(); rg.setStart(q.firstChild, 0); rg.setEnd(q.firstChild, Math.min(typed, q.firstChild.length));
+        var sc = q.getBoundingClientRect().width / q.offsetWidth || 1;
+        var tw2 = rg.getBoundingClientRect().width / sc;
+        q.style.clipPath = typed >= n ? "none" : "inset(0 " + Math.max(0, 280 - tw2).toFixed(2) + "px 0 0)";
+        caretX = 48 + Math.min(280, tw2) + 1;
+      }
+      $("caret").style.left = caretX.toFixed(2) + "px";
+      $("caret").style.opacity = (Math.floor(t / 380) % 2 === 0 || (t > 10300 && t < 10800)) && t < 11300 ? "1" : "0";
+      var filt = cl((t - 10680) / 160);
+      for (var k = 1; k <= 5; k++) {
+        var row = $("r" + k), enter = cl((t - (9960 + k * 40)) / 150);
+        var y = 64 + 40 * (k - 1);
+        var op = enter;
+        if (k <= 3) op *= 1 - filt;
+        else y = 64 + 40 * (k - 1) - tr([[0, 0], [10750, 120]], t, 20, 0.85);
+        row.style.display = op > 0.001 ? "block" : "none";
+        row.style.opacity = op.toFixed(3);
+        row.style.top = y.toFixed(2) + "px";
+        row.style.filter = op < 0.999 ? "blur(" + ((1 - op) * 4).toFixed(2) + "px)" : "none";
+      }
+      var hlOp = cl((t - 10720) / 120), entered = cl((t - 11330) / 120);
+      var hl = $("hl").style;
+      hl.display = hlOp > 0.001 ? "block" : "none";
+      hl.top = tr(HLY, t, 24, 0.85).toFixed(2) + "px";
+      hl.background = mix("var(--shape)", "color-mix(in srgb, var(--on-panel) 7%, transparent)", entered);
+      hl.opacity = hlOp.toFixed(3);
+      $("r5").style.color = mix("var(--on-shape)", "var(--on-panel)", entered);
+    }
+
+    // 12 toast
+    layer(el.toast, vis(t, 11800, 12360, 160), w, h, 340, 68);
+
+    // cursor on top, in screen pixels
+    var sx = 1270 + cx * cam, sy = 540 + cy * cam;
+    el.cursor.style.transform = "translate(" + (sx - 5.4).toFixed(2) + "px," + (sy - 3.6).toFixed(2) + "px) scale(" + (1 - 0.14 * press).toFixed(3) + ")";
+  }
+
+  SceneRuntime.init({ durationSeconds: 14, fps: 30, width: 1920, height: 1080, holdMs: 200, onSeek: function (ms) { frame(ms); } });
+})();
+</script>
+</body>
+</html>

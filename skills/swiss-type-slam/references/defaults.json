@@ -1,0 +1,61 @@
+{
+  "title": "Swiss Type Slam",
+  "durationSeconds": 6,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "checkAt": [
+    3800,
+    5600
+  ],
+  "slots": {
+    "mark": "A",
+    "line-1": "Every",
+    "line-2": "frame",
+    "line-3": "is",
+    "line-4": "designed.",
+    "sub": "A studio for brands that move. Typography, grids and motion, built on the beat.",
+    "tag-left": "A-01 / Motion",
+    "tag-right": "120 BPM"
+  },
+  "limits": {
+    "mark": 2,
+    "line-1": 9,
+    "line-2": 9,
+    "line-3": 9,
+    "line-4": 9,
+    "sub": 140,
+    "tag-left": 36,
+    "tag-right": 36
+  },
+  "formats": {},
+  "notes": {
+    "mark": "one or two characters in the red square",
+    "line-4": "the last line is drawn in the accent color",
+    "sub": "one or two short sentences under the rule"
+  },
+  "defaultTheme": "paper",
+  "themes": {
+    "paper": {
+      "--paper": "#EAE8DD",
+      "--ink": "#121212",
+      "--accent": "#E8391A",
+      "--on-accent": "#FFFFFF"
+    },
+    "night": {
+      "--paper": "#121212",
+      "--ink": "#EAE8DD",
+      "--accent": "#E8391A",
+      "--on-accent": "#FFFFFF"
+    },
+    "cobalt": {
+      "--paper": "#EEF0F2",
+      "--ink": "#101828",
+      "--accent": "#1F4FE0",
+      "--on-accent": "#FFFFFF"
+    }
+  },
+  "accentMap": {
+    "--accent": 0
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "skill": "shape-to-ui-states",
+  "template": {
+    "en": "Use shape-to-ui-states to make a UI morph loop: button word = {button-label}, player title = {player-title}, chart numbers = {chart-value} then {chart-value-2}, chart caption = {chart-label}, toast = {toast-text}, color = {theme}",
+    "zh": "用 shape-to-ui-states 做一段界面形变循环动画：按钮文字={button-label}，播放器标题={player-title}，图表大数字={chart-value}，切换后={chart-value-2}，图表说明={chart-label}，完成提示={toast-text}，配色={theme}"
+  },
+  "slots": [
+    {
+      "id": "button-label",
+      "bind": "slot:button-label",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Button word",
+        "zh": "按钮文字"
+      },
+      "help": {
+        "en": "The word on the button in the first and last state",
+        "zh": "开头和结尾那个按钮上的字"
+      },
+      "blank": {
+        "en": "button word",
+        "zh": "按钮上的词"
+      },
+      "example": {
+        "en": "Render",
+        "zh": "Render"
+      },
+      "limits": {
+        "max_chars": 12
+      }
+    },
+    {
+      "id": "player-title",
+      "bind": "slot:player-title",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Player title",
+        "zh": "播放器标题"
+      },
+      "help": {
+        "en": "Track or project title in the music player card",
+        "zh": "音乐播放器卡片里的曲目或项目名"
+      },
+      "blank": {
+        "en": "title in the player",
+        "zh": "播放器里的标题"
+      },
+      "example": {
+        "en": "Late Shift Demo",
+        "zh": "Late Shift Demo"
+      },
+      "limits": {
+        "max_chars": 25
+      }
+    },
+    {
+      "id": "chart-value",
+      "bind": "slot:chart-value",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Chart number",
+        "zh": "图表大数字"
+      },
+      "help": {
+        "en": "Big number on the chart card when it opens (third tab)",
+        "zh": "图表卡打开时（第三个标签）显示的大数字"
+      },
+      "blank": {
+        "en": "first chart number",
+        "zh": "第一个数字"
+      },
+      "example": {
+        "en": "48,915",
+        "zh": "48,915"
+      },
+      "limits": {
+        "max_chars": 7
+      }
+    },
+    {
+      "id": "chart-value-2",
+      "bind": "slot:chart-value-2",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Chart number after the switch",
+        "zh": "切换后的数字"
+      },
+      "help": {
+        "en": "Big number after the cursor switches to the second tab",
+        "zh": "光标点到第二个标签后显示的大数字"
+      },
+      "blank": {
+        "en": "second chart number",
+        "zh": "第二个数字"
+      },
+      "example": {
+        "en": "12,377",
+        "zh": "12,377"
+      },
+      "limits": {
+        "max_chars": 8
+      }
+    },
+    {
+      "id": "chart-label",
+      "bind": "slot:chart-label",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Chart caption",
+        "zh": "图表说明"
+      },
+      "help": {
+        "en": "Caption under the big number, saying what it counts",
+        "zh": "大数字下面的说明，写它数的是什么"
+      },
+      "blank": {
+        "en": "what the number counts",
+        "zh": "数字代表什么"
+      },
+      "example": {
+        "en": "new signups",
+        "zh": "new signups"
+      },
+      "limits": {
+        "max_chars": 26
+      }
+    },
+    {
+      "id": "toast-text",
+      "bind": "slot:toast-text",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Toast message",
+        "zh": "完成提示"
+      },
+      "help": {
+        "en": "Message in the toast at the end, usually the result of the chosen command",
+        "zh": "最后弹出的提示，通常是所选命令的结果"
+      },
+      "blank": {
+        "en": "toast message",
+        "zh": "提示文字"
+      },
+      "example": {
+        "en": "Shipped to production",
+        "zh": "Shipped to production"
+      },
+      "limits": {
+        "max_chars": 27
+      }
+    },
+    {
+      "id": "theme",
+      "bind": "option:--theme",
+      "kind": "choice",
+      "required": false,
+      "default": "paper",
+      "label": {
+        "en": "Color",
+        "zh": "颜色"
+      },
+      "help": {
+        "en": "Warm off-white canvas with black shapes and a warm gradient cover, cool grey with a blue accent, dark with an orange accent, or sand with a green accent",
+        "zh": "暖米白底黑色形状配暖色渐变封面 / 冷灰底配蓝色 / 深色底配橙色 / 沙色底配绿色"
+      },
+      "blank": {
+        "en": "paper / frost / night / sand",
+        "zh": "纸白/霜灰/夜色/沙色"
+      },
+      "example": {
+        "en": "paper",
+        "zh": "纸白（黑形状）"
+      },
+      "limits": {
+        "options": [
+          {
+            "value": "frost",
+            "label": {
+              "en": "frost (grey, blue)",
+              "zh": "霜灰（蓝色）"
+            }
+          },
+          {
+            "value": "night",
+            "label": {
+              "en": "night (dark, orange)",
+              "zh": "夜色（橙色）"
+            }
+          },
+          {
+            "value": "paper",
+            "label": {
+              "en": "paper (off-white, black)",
+              "zh": "纸白（黑形状）"
+            }
+          },
+          {
+            "value": "sand",
+            "label": {
+              "en": "sand (beige, green)",
+              "zh": "沙色（绿色）"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "accent",
+      "bind": "option:--accent",
+      "kind": "color",
+      "required": false,
+      "default": "none",
+      "label": {
+        "en": "Brand color",
+        "zh": "品牌色"
+      },
+      "help": {
+        "en": "Only if the user wants their own brand color instead of the preset colors",
+        "zh": "想用自己的品牌色代替预设配色时才填"
+      },
+      "blank": {
+        "en": "#RRGGBB",
+        "zh": "#RRGGBB"
+      },
+      "example": {
+        "en": "#1E3A8A",
+        "zh": "#1E3A8A"
+      },
+      "limits": {}
+    },
+    {
+      "id": "resolution",
+      "bind": "option:--resolution",
+      "kind": "choice",
+      "required": false,
+      "default": "1080p",
+      "label": {
+        "en": "Video size",
+        "zh": "清晰度"
+      },
+      "help": {
+        "en": "1080p for social posts, 4K for big screens",
+        "zh": "发社群用 1080p，大屏幕用 4K"
+      },
+      "blank": {
+        "en": "1080p / 4K",
+        "zh": "1080p/4K"
+      },
+      "example": {
+        "en": "1080p",
+        "zh": "1080p"
+      },
+      "limits": {
+        "options": [
+          {
+            "value": "1080p",
+            "label": {
+              "en": "1080p",
+              "zh": "1080p"
+            }
+          },
+          {
+            "value": "4k",
+            "label": {
+              "en": "4K",
+              "zh": "4K"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "ask_notes": [
+    "The chart numbers and the tooltip are figures: use the user's own or ask; never invent them for a real product.",
+    "Keep the interface story consistent: `palette-query` is what gets typed, rows 4 and 5 (`palette-4`, `palette-5`) are its matches and the toast reports the result of row 5.",
+    "This scene is type and flat shapes only: no logos, photos, footage or real product screenshots.",
+    "The bundled typefaces have Latin letters only (no Chinese, Japanese or Korean characters). If the user writes a line in one of those scripts, say so and ask for a Latin-letter version; do not translate their names yourself.",
+    "The render route (built-in or HyperFrames) is not a fill-in item: use the built-in renderer unless the user asks for HyperFrames."
+  ],
+  "internal": [
+    {
+      "bind": "slot:island-label",
+      "why": "status word on the small pill; interface filler the agent writes to match the user's product and reads back"
+    },
+    {
+      "bind": "slot:player-sub",
+      "why": "line under the player title; interface filler the agent writes and reads back"
+    },
+    {
+      "bind": "slot:player-time",
+      "why": "elapsed time in the player, like 1:04; interface filler, kept unless the user asks"
+    },
+    {
+      "bind": "slot:player-remain",
+      "why": "remaining time in the player, like -2:31; interface filler, kept unless the user asks"
+    },
+    {
+      "bind": "slot:tab-*",
+      "why": "three tab names shared by the tab bar and the chart card; generic period words (Today, Week, Quarter) changed only to fit the user's product"
+    },
+    {
+      "bind": "slot:chart-tip",
+      "why": "tooltip figure on the chart; use a figure the user gave, otherwise ask, never an invented one"
+    },
+    {
+      "bind": "slot:palette-*",
+      "why": "command palette search, shortcut and five command rows; written by the agent to match the user's product, kept consistent with the toast and read back before rendering"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiss Type Slam</title>
+<style id="scene-theme">:root { --paper: #EAE8DD; --ink: #121212; --accent: #E8391A; --on-accent: #FFFFFF; }</style>
+<style>
+/* Contract: fixed 1920x1080 root with data-scene; every visible text is a data-slot; blocks are data-box;
+   motion is CSS animation started by .go (delays are absolute seconds); no timers, no Math.random; fonts bundled. */
+@font-face { font-family: "Inter"; font-weight: 600; src: url("assets/inter-600.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 900; src: url("assets/inter-900.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 400; src: url("assets/space-mono-400.woff2") format("woff2"); }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+.sw { position: relative; width: 1920px; height: 1080px; container-type: size; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Inter", sans-serif; }
+.sw .grid { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px) 0 0 / 160px 100%; opacity: 0; }
+.sw.go .grid { animation: sw-fade .5s ease-out 0s forwards; }
+.sw .mark { position: absolute; left: 7cqw; top: 13cqh; width: 33cqh; height: 33cqh; background: var(--accent); display: grid; place-items: center; overflow: hidden; transform: scale(0); }
+.sw.go .mark { animation: sw-pop .45s cubic-bezier(.2,.8,.2,1) .1s forwards; }
+.sw .mark span { color: var(--on-accent); font-weight: 900; font-size: 17cqh; line-height: 1; letter-spacing: -.04em; white-space: nowrap; opacity: 0; }
+.sw.go .mark span { animation: sw-zoom .7s cubic-bezier(.16,1,.3,1) .2s forwards; }
+.sw .rule { position: absolute; left: 7cqw; right: 7cqw; top: 61cqh; height: 6px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.sw.go .rule { animation: sw-rule .5s cubic-bezier(.7,0,.2,1) .7s forwards; }
+.sw .lines { position: absolute; right: 7cqw; top: 7cqh; width: 52cqw; text-align: right; }
+.sw .lines b { display: block; overflow: hidden; font-weight: 900; font-size: 13.5cqh; line-height: .96; letter-spacing: -.035em; text-transform: uppercase; white-space: nowrap; }
+.sw .lines b span { display: inline-block; transform: translateX(110%); }
+.sw.go .lines b span { animation: sw-in .55s cubic-bezier(.16,1,.3,1) forwards; }
+.sw.go .lines b:nth-child(1) span { animation-delay: 1s; }
+.sw.go .lines b:nth-child(2) span { animation-delay: 1.5s; }
+.sw.go .lines b:nth-child(3) span { animation-delay: 2s; }
+.sw.go .lines b:nth-child(4) span { animation-delay: 2.5s; }
+.sw .lines b:nth-child(4) { color: var(--accent); }
+.sw .foot { position: absolute; left: 7cqw; right: 7cqw; top: 66cqh; height: 18cqh; display: flex; justify-content: space-between; align-items: flex-start; gap: 4cqw; }
+.sw .sub { margin: 0; max-width: 56cqw; font-weight: 600; font-size: 3.6cqh; line-height: 1.25; opacity: 0; }
+.sw.go .sub { animation: sw-up .5s cubic-bezier(.16,1,.3,1) 3s forwards; }
+.sw .tag { position: absolute; bottom: 6cqh; font: 400 2.6cqh/1.4 "Space Mono", monospace; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; display: flex; align-items: center; opacity: 0; }
+.sw.go .tag { animation: sw-fade .4s linear 3.5s forwards; }
+.sw .tag-a { left: 7cqw; max-width: 40cqw; overflow: hidden; } .sw .tag-b { right: 7cqw; max-width: 40cqw; overflow: hidden; }
+.sw .beat { display: block; flex: none; width: 1.4cqh; height: 1.4cqh; margin-right: 1cqh; background: var(--accent); }
+.sw.go .beat { animation: sw-beat .5s steps(1) 3.5s infinite; }
+@keyframes sw-fade { to { opacity: 1; } }
+@keyframes sw-pop { to { transform: scale(1); } }
+@keyframes sw-zoom { 0% { transform: scale(3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes sw-rule { to { transform: scaleX(1); } }
+@keyframes sw-in { to { transform: none; } }
+@keyframes sw-up { 0% { transform: translateY(3cqh); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes sw-beat { 0% { opacity: 1; } 50% { opacity: .15; } }
+</style>
+</head>
+<body>
+<div class="sw" data-scene>
+  <i class="grid" data-layout-allow-occlusion></i>
+  <div class="mark" data-box="mark"><span data-slot="mark" data-one-line>A</span></div>
+  <i class="rule"></i>
+  <div class="lines" data-box="headline" data-layout-allow-overflow data-layout-allow-occlusion>
+    <b><span data-slot="line-1">Every</span></b>
+    <b><span data-slot="line-2">frame</span></b>
+    <b><span data-slot="line-3">is</span></b>
+    <b><span data-slot="line-4">designed.</span></b>
+  </div>
+  <div class="foot" data-box="sub"><p class="sub" data-slot="sub">A studio for brands that move. Typography, grids and motion, built on the beat.</p></div>
+  <small class="tag tag-a" data-box="tag-a"><span data-slot="tag-left">A-01 / Motion</span></small>
+  <small class="tag tag-b" data-box="tag-b"><i class="beat"></i><span data-slot="tag-right">120 BPM</span></small>
+</div>
+<script src="runtime.js"></script>
+<script>
+SceneRuntime.init({ durationSeconds: 6, fps: 30, width: 1920, height: 1080, holdMs: 5600, onSeek: function () {} });
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "skill": "one-line-city-reveal",
+  "template": {
+    "en": "Use one-line-city-reveal to make a brand reveal: brand name = {brand}, tagline = {tagline}, color = {theme}",
+    "zh": "用 one-line-city-reveal 做品牌一笔画开场：品牌名={brand}，标语={tagline}，颜色={theme}"
+  },
+  "slots": [
+    {
+      "id": "brand",
+      "bind": "slot:brand",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Brand name",
+        "zh": "品牌名"
+      },
+      "help": {
+        "en": "Your brand name in widely spaced capitals under the drawing",
+        "zh": "画完的线稿下方，用宽字距大写字母显示的品牌名"
+      },
+      "blank": {
+        "en": "your brand name",
+        "zh": "你的品牌名"
+      },
+      "example": {
+        "en": "Atelier Linea",
+        "zh": "Atelier Linea"
+      },
+      "limits": {
+        "max_chars": 21
+      }
+    },
+    {
+      "id": "tagline",
+      "bind": "slot:tagline",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Tagline",
+        "zh": "标语"
+      },
+      "help": {
+        "en": "One short, quiet line under the brand name",
+        "zh": "品牌名下面一句简短、低调的标语"
+      },
+      "blank": {
+        "en": "one short line",
+        "zh": "一句短标语"
+      },
+      "example": {
+        "en": "From a single seed to a whole city",
+        "zh": "From a single seed to a whole city"
+      },
+      "limits": {
+        "max_chars": 50
+      }
+    },
+    {
+      "id": "theme",
+      "bind": "option:--theme",
+      "kind": "choice",
+      "required": false,
+      "default": "navy",
+      "label": {
+        "en": "Color",
+        "zh": "颜色"
+      },
+      "help": {
+        "en": "Gold line on deep navy; warm white line on black; or terracotta line on a light blush background",
+        "zh": "深海军蓝底配金色线 / 黑底配暖白线 / 浅粉底配赤陶色线"
+      },
+      "blank": {
+        "en": "navy / black / blush",
+        "zh": "蓝/黑/粉"
+      },
+      "example": {
+        "en": "navy",
+        "zh": "蓝底金线"
+      },
+      "limits": {
+        "options": [
+          {
+            "value": "blush",
+            "label": {
+              "en": "terracotta on blush",
+              "zh": "粉底赤陶线"
+            }
+          },
+          {
+            "value": "ink",
+            "label": {
+              "en": "white on black",
+              "zh": "黑底白线"
+            }
+          },
+          {
+            "value": "navy",
+            "label": {
+              "en": "gold on navy",
+              "zh": "蓝底金线"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "accent",
+      "bind": "option:--accent",
+      "kind": "color",
+      "required": false,
+      "default": "none",
+      "label": {
+        "en": "Brand color for the line",
+        "zh": "线条品牌色"
+      },
+      "help": {
+        "en": "Only if the user wants their own brand color for the drawn line and the moon",
+        "zh": "想用自己的品牌色画线条和月亮时才填"
+      },
+      "blank": {
+        "en": "#RRGGBB",
+        "zh": "#RRGGBB"
+      },
+      "example": {
+        "en": "#1E3A8A",
+        "zh": "#1E3A8A"
+      },
+      "limits": {}
+    },
+    {
+      "id": "resolution",
+      "bind": "option:--resolution",
+      "kind": "choice",
+      "required": false,
+      "default": "1080p",
+      "label": {
+        "en": "Video size",
+        "zh": "清晰度"
+      },
+      "help": {
+        "en": "1080p for social posts, 4K for big screens",
+        "zh": "发社群用 1080p，大屏幕用 4K"
+      },
+      "blank": {
+        "en": "1080p / 4K",
+        "zh": "1080p/4K"
+      },
+      "example": {
+        "en": "1080p",
+        "zh": "1080p"
+      },
+      "limits": {
+        "options": [
+          {
+            "value": "1080p",
+            "label": {
+              "en": "1080p",
+              "zh": "1080p"
+            }
+          },
+          {
+            "value": "4k",
+            "label": {
+              "en": "4K",
+              "zh": "4K"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "ask_notes": [
+    "The bundled typefaces cover Latin letters only and the brand name is set in spaced capitals. If the user writes a line in Chinese, Japanese or another non-Latin script, say so and ask for an English (Latin-letter) version; do not translate their words yourself.",
+    "The drawing itself (seed, sprout, house, city towers, moon) is fixed; it cannot draw the user's logo or another picture. Say so if they ask.",
+    "Keep the tagline a quiet signature, not a sales pitch; use the user's real claims and never invent founding years or awards.",
+    "The render route (built-in or HyperFrames) is not a fill-in item: use the built-in renderer unless the user asks for HyperFrames."
+  ],
+  "internal": []
+}

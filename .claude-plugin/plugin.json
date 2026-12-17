@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "hotkit-free",
+  "displayName": "Hotkit free skills",
+  "version": "1.0.0",
+  "description": "Five free Hotkit skills: Shape to UI States, One Line City Reveal, Swiss Type Slam, Cutout Lower Third and One-Line Parallax Landing Page.",
+  "author": {
+    "name": "Hotkit",
+    "url": "https://hotkit.dev"
+  },
+  "homepage": "https://hotkit.dev",
+  "repository": "https://github.com/hotkit-dev/skills",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["motion-design", "video", "animation", "landing-page", "hyperframes", "ui-animation"]
+}

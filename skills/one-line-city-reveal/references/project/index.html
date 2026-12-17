@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Line City Reveal</title>
+<style id="scene-theme">:root { --bg1: #101926; --bg2: #080F17; --line: #C9B075; --text: #EDE3C8; --muted: #9AA3B2; }</style>
+<style>
+/* Contract: fixed 1920x1080 root with data-scene; every visible text is a data-slot; blocks are data-box;
+   the line draws with a linear stroke-dashoffset CSS animation (0.3 s to 6.3 s) started by .go, and the glowing pen
+   follows the same fraction of the path length, computed in onSeek. */
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; src: url("assets/cormorant-garamond-600.woff2") format("woff2"); }
+@font-face { font-family: "Josefin Sans"; font-weight: 400; src: url("assets/josefin-sans-400.woff2") format("woff2"); }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+.ol { position: relative; width: 1920px; height: 1080px; container-type: size; overflow: hidden; color: var(--text);
+  background: radial-gradient(ellipse at 50% 45%, var(--bg1), var(--bg2) 75%); }
+.ol svg { position: absolute; left: 0; top: -150px; width: 1920px; height: 1080px; overflow: visible; }
+.ol .ln { fill: none; stroke: var(--line); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--line) 60%, transparent)); }
+.ol.go .ln { animation: ol-draw 6s linear .3s forwards; }
+@keyframes ol-draw { to { stroke-dashoffset: 0; } }
+.ol .moon { fill: var(--line); opacity: 0; }
+.ol.go .moon { animation: ol-fill .8s ease-out 6.3s forwards; }
+@keyframes ol-fill { to { opacity: 1; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--line) 80%, transparent)); } }
+.ol .pen { fill: #FFF6DC; filter: drop-shadow(0 0 6px var(--line)) drop-shadow(0 0 14px var(--line)); }
+.ol .cap { position: absolute; left: 160px; right: 160px; top: 800px; height: 170px; display: grid; justify-items: center; align-content: start; gap: 14px; }
+.ol .brand { margin: 0; font: 600 78px/1.05 "Cormorant Garamond", serif; letter-spacing: .32em; padding-left: .32em; text-transform: uppercase; white-space: nowrap; opacity: 0; transform: translateY(16px); }
+.ol.go .brand { animation: ol-up 1.2s cubic-bezier(.2,.8,.2,1) 6.8s forwards; }
+.ol .tag { margin: 0; font: 400 30px/1.3 "Josefin Sans", sans-serif; letter-spacing: .18em; color: var(--muted); white-space: nowrap; opacity: 0; }
+.ol.go .tag { animation: ol-up 1s ease-out 7.4s forwards; }
+@keyframes ol-up { to { opacity: 1; transform: none; } }
+/* Native alternate compositions place the complete illustration and title at different focal positions. */
+.ol-composition { position:absolute;inset:0;transform-origin:50% 50%; }
+.ol[data-composition="left"] .ol-composition { transform:translateX(-280px) scale(.78); }
+.ol[data-composition="right"] .ol-composition { transform:translateX(280px) scale(.78); }
+
+</style>
+</head>
+<body>
+<div class="ol" data-scene>
+<div class="ol-composition">
+  <svg viewBox="0 0 800 450" aria-hidden="true" data-layout-allow-occlusion data-layout-allow-overflow>
+    <circle class="moon" cx="644" cy="161" r="46"/>
+    <path class="ln" pathLength="1" d="M60 360c10-14 26-14 30 0s-14 22-24 10M80 356c0-30 4-52 12-70M92 300c-18-6-30-20-30-34 18 2 28 14 30 34zM93 290c14-12 30-14 42-8-8 14-24 18-42 8M100 330v30h20v-56l40-32 40 32v56h20V330M220 360h20v-90h34v90h16V220h40v140h14v-70h28v-34h26v104h18V250l30-24 30 24v110h16V180h44v180h14v-60h34v60h20c40 0 60-60 80-120s20-120-20-140c-36-18-74 2-82 40-10 48 26 84 70 80 34-3 58-30 58-62"/>
+    <circle class="pen" r="3.4"/>
+  </svg>
+  <div class="cap" data-box="caption">
+    <p class="brand" data-slot="brand">Atelier Linea</p>
+    <p class="tag" data-slot="tagline">From a single seed to a whole city</p>
+  </div>
+</div>
+</div>
+<script src="runtime.js"></script>
+<script>
+(function () {
+  var root = document.querySelector("[data-scene]");
+  var ln = root.querySelector(".ln"), pen = root.querySelector(".pen"), total = ln.getTotalLength();
+  SceneRuntime.init({
+    durationSeconds: 9, fps: 30, width: 1920, height: 1080, holdMs: 8600,
+    onSeek: function (ms) {
+      var k = Math.max(0, Math.min(1, (ms - 300) / 6000));
+      var p = ln.getPointAtLength(total * k);
+      pen.setAttribute("cx", p.x.toFixed(2)); pen.setAttribute("cy", p.y.toFixed(2));
+      pen.style.opacity = ms < 300 ? "0" : ms < 6300 ? "1" : String(Math.max(0, 1 - (ms - 6300) / 500));
+    }
+  });
+})();
+</script>
+</body>
+</html>

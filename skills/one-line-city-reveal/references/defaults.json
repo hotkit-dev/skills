@@ -1,0 +1,51 @@
+{
+  "title": "One Line City Reveal",
+  "durationSeconds": 9,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "checkAt": [
+    8000,
+    8600
+  ],
+  "slots": {
+    "brand": "Atelier Linea",
+    "tagline": "From a single seed to a whole city"
+  },
+  "limits": {
+    "brand": 21,
+    "tagline": 50
+  },
+  "formats": {},
+  "notes": {
+    "brand": "widely spaced serif capitals under the drawing",
+    "tagline": "one short line under the brand"
+  },
+  "defaultTheme": "navy",
+  "themes": {
+    "navy": {
+      "--bg1": "#101926",
+      "--bg2": "#080F17",
+      "--line": "#C9B075",
+      "--text": "#EDE3C8",
+      "--muted": "#9AA3B2"
+    },
+    "ink": {
+      "--bg1": "#17171A",
+      "--bg2": "#0A0A0B",
+      "--line": "#EDE6D6",
+      "--text": "#F4EFE4",
+      "--muted": "#9C9890"
+    },
+    "blush": {
+      "--bg1": "#FBF5F1",
+      "--bg2": "#EFE3DC",
+      "--line": "#A9573D",
+      "--text": "#3A2620",
+      "--muted": "#8A6F66"
+    }
+  },
+  "accentMap": {
+    "--line": 0
+  }
+}

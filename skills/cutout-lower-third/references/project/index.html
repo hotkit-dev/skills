@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutout Lower Third</title>
+<style id="scene-theme">:root { --bg: #968873; --tex: 1; --deco: 1; --red: #AF1920; --tape: #E0B03A; --paper: #F4EFE3; --ink: #141210; --news: #D8D2C4; }</style>
+<style>
+/* Contract: fixed 1920x1080 root with data-scene; every visible text is a data-slot; blocks are data-box.
+   All motion is computed in onSeek(ms) and quantized to 12 frames per second (steps), like cut paper on a rostrum.
+   The name is split into cut-out letters at load time (same text, one span per letter), so its block still measures the real text.
+   Torn edges come from a fixed hash, never Math.random. --deco 0 hides the collage backdrop (green-screen theme). */
+@font-face { font-family: "Anton"; font-weight: 400; src: url("assets/anton-400.woff2") format("woff2"); }
+@font-face { font-family: "Abril Fatface"; font-weight: 400; src: url("assets/abril-fatface-400.woff2") format("woff2"); }
+@font-face { font-family: "Archivo Black"; font-weight: 400; src: url("assets/archivo-black-400.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 400; src: url("assets/space-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 700; src: url("assets/space-mono-700.woff2") format("woff2"); }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+.lt { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Space Mono", monospace; }
+.lt .tex { position: absolute; inset: 0; background: url("assets/kraft.jpg"); opacity: var(--tex); }
+.lt .deco { position: absolute; inset: 0; opacity: var(--deco); }
+.lt .scrap { position: absolute; background: var(--news) repeating-linear-gradient(180deg, rgba(20,18,16,.20) 0 4px, transparent 4px 16px); background-clip: padding-box; }
+.lt .scrap.dark { background: #2A2622 repeating-linear-gradient(180deg, rgba(255,255,255,.10) 0 4px, transparent 4px 16px); }
+.lt .sun { position: absolute; left: 1180px; top: 90px; width: 560px; height: 560px; border-radius: 50%; background: var(--red); }
+.lt .piece { position: absolute; will-change: transform; }
+.lt .backing { left: 96px; top: 690px; width: 1180px; height: 300px; background: #7A6C58; }
+.lt .issue { left: 104px; top: 586px; width: 150px; height: 150px; border-radius: 50%; background: var(--red); display: flex; align-items: center; justify-content: center; }
+.lt .issue p { margin: 0; font-family: "Anton", sans-serif; font-size: 46px; line-height: 1; color: #FFF7EA; white-space: nowrap; letter-spacing: .01em; }
+.lt .tape { left: 300px; top: 626px; height: 70px; width: 1300px; }
+.lt .tape p { display: inline-block; margin: 0; padding: 6px 34px 4px; background: var(--tape); font-family: "Anton", sans-serif; font-size: 46px; line-height: 60px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); white-space: nowrap; }
+.lt .name { left: 130px; top: 752px; width: 1640px; height: 132px; }
+.lt .name h1 { margin: 0; display: inline-block; white-space: nowrap; font-size: 86px; line-height: 1; font-weight: 400; }
+.lt .name h1 .l { display: inline-block; padding: 10px 9px 6px; margin-right: 6px; vertical-align: middle; }
+.lt .name h1 .sp { display: inline-block; width: 26px; }
+.lt .name .f0 { font-family: "Abril Fatface", serif; }
+.lt .name .f1 { font-family: "Anton", sans-serif; text-transform: uppercase; }
+.lt .name .f2 { font-family: "Archivo Black", sans-serif; text-transform: uppercase; }
+.lt .name .f3 { font-family: "Space Mono", monospace; font-weight: 700; }
+.lt .name .b0 { background: var(--paper); color: var(--ink); }
+.lt .name .b1 { background: var(--news); color: var(--ink); }
+.lt .name .b2 { background: var(--ink); color: var(--paper); }
+.lt .name .b3 { background: var(--red); color: #FFF7EA; }
+.lt .name .b4 { background: var(--tape); color: var(--ink); }
+.lt .role { left: 170px; top: 902px; width: 1300px; height: 70px; }
+.lt .role p { display: inline-block; margin: 0; padding: 8px 36px 8px 34px; background: var(--paper); font-size: 34px; line-height: 46px; white-space: nowrap; color: var(--ink); }
+.lt .torn { clip-path: var(--edge); }
+/* R200: full-scale editorial composition, compact left stage, compact right stage. */
+.lt-composition{position:absolute;inset:0;transform-origin:50% 50%;}
+.lt[data-composition="left"] .lt-composition{transform:translate(-230px,-70px) scale(.72)}
+.lt[data-composition="right"] .lt-composition{transform:translate(230px,70px) scale(.72)}
+.lt[data-composition="left"] .lt-composition{transform:translate(-160px,-400px) scale(.78)}.lt[data-composition="right"] .lt-composition{transform:translate(140px,-150px) scale(.8)}
+</style>
+</head>
+<body>
+<div class="lt" data-scene><div class="lt-composition">
+  <div class="tex"></div>
+  <div class="deco" aria-hidden="true">
+    <i class="sun"></i>
+    <i class="scrap torn" style="left: 820px; top: 140px; width: 520px; height: 300px; transform: rotate(-7deg);"></i>
+    <i class="scrap dark torn" style="left: 1430px; top: 520px; width: 380px; height: 420px; transform: rotate(5deg);"></i>
+    <i class="scrap torn" style="left: 90px; top: 80px; width: 420px; height: 240px; transform: rotate(4deg);"></i>
+  </div>
+  <div class="piece backing torn" data-layout-allow-occlusion></div>
+  <div class="piece issue" data-box="issue"><p data-slot="issue">No. 06</p></div>
+  <div class="piece tape" data-box="topic"><p class="torn" data-slot="topic">On making things by hand</p></div>
+  <div class="piece name" data-box="name"><h1 data-slot="name">Maya Okafor</h1></div>
+  <div class="piece role" data-box="role"><p class="torn" data-slot="role">Ceramicist and studio founder</p></div>
+</div></div>
+<script src="runtime.js"></script>
+<script>
+(function () {
+  var root = document.querySelector("[data-scene]");
+  var FPS = 12, STEP = 1000 / FPS;
+  function hash(a, b) { var h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) % 1000 / 1000; }
+
+  // torn edges: a jagged polygon from a fixed hash, a few percent deep on every side
+  function edge(seed, depth) {
+    var p = [], n = 18, i;
+    for (i = 0; i <= n; i++) p.push((i / n * 100).toFixed(1) + "% " + (hash(seed, i) * depth).toFixed(1) + "%");
+    for (i = 1; i <= 6; i++) p.push((100 - hash(seed, 40 + i) * depth * .15).toFixed(1) + "% " + (i / 6 * 100).toFixed(1) + "%");
+    for (i = n; i >= 0; i--) p.push((i / n * 100).toFixed(1) + "% " + (100 - hash(seed, 80 + i) * depth).toFixed(1) + "%");
+    for (i = 5; i >= 1; i--) p.push((hash(seed, 120 + i) * depth * .15).toFixed(1) + "% " + (i / 6 * 100).toFixed(1) + "%");
+    return "polygon(" + p.join(", ") + ")";
+  }
+  root.querySelectorAll(".torn").forEach(function (el, i) { el.style.setProperty("--edge", edge(i + 3, i === 0 ? 4 : 9)); });
+
+  // cut-out letters: one span per character, font / paper / tilt from a fixed hash
+  var name = root.querySelector('[data-slot="name"]');
+  var text = name.textContent, letters = [];
+  name.textContent = "";
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i], s = document.createElement("span");
+    if (ch === " ") { s.className = "sp"; s.textContent = " "; name.appendChild(s); continue; }
+    var f = Math.floor(hash(i, 11) * 4), b = Math.floor(hash(i, 23) * 5);
+    if (i === 0) { f = 0; b = 3; }
+    s.className = "l f" + f + " b" + b; s.textContent = ch;
+    s.dataset.rot = ((hash(i, 37) - .5) * 12).toFixed(2);
+    s.dataset.dy = ((hash(i, 51) - .5) * 14).toFixed(1);
+    name.appendChild(s); letters.push(s);
+  }
+
+  var backing = root.querySelector(".backing"), issue = root.querySelector(".issue"), tape = root.querySelector(".tape"),
+      role = root.querySelector(".role"), nameBox = root.querySelector(".name");
+  // the backing scrap hugs the widest line plus a margin
+  var widest = Math.max(name.getBoundingClientRect().right, root.querySelector(".tape p").getBoundingClientRect().right,
+    root.querySelector(".role p").getBoundingClientRect().right);
+  backing.style.width = Math.round(Math.min(1700, widest - 96 + 70)) + "px";
+
+  // slap: from 1.35x and a little extra turn to rest in two 12 fps frames
+  function slap(el, t0, t, rot, extra) {
+    var k = (t - t0) / STEP;
+    if (k < 0) { el.style.visibility = "hidden"; return; }
+    el.style.visibility = "visible";
+    var sc = k < 1 ? 1.35 : k < 2 ? 1.08 : 1, r = rot + (k < 1 ? extra : k < 2 ? -extra * .3 : 0);
+    el.style.transform = (el.dataset.base || "") + " rotate(" + r + "deg) scale(" + sc + ")";
+  }
+  // slide in from the left edge in 12 fps steps
+  function slide(el, t0, t, rot, frames) {
+    var k = Math.floor((t - t0) / STEP);
+    if (k < 0) { el.style.visibility = "hidden"; return; }
+    el.style.visibility = "visible";
+    var e = Math.min(1, (k + 1) / frames), x = (1 - (1 - Math.pow(1 - e, 3))) * -1500;
+    el.style.transform = "translateX(" + x.toFixed(0) + "px) rotate(" + rot + "deg)";
+  }
+  // exit: everything peels off to the left, last in first out
+  function out(el, t0, t) {
+    var k = Math.floor((t - t0) / STEP);
+    if (k < 0) return;
+    var x = Math.pow(Math.min(1, (k + 1) / 5), 2) * -2200;
+    el.style.transform = "translateX(" + x.toFixed(0) + "px) " + el.style.transform.replace(/translateX\([^)]*\)/, "");
+  }
+
+  function onSeek(ms) {
+    var t = Math.floor(ms / STEP) * STEP;
+    slide(backing, 250, t, -1.2, 5);
+    slap(issue, 750, t, -8, 14);
+    slide(tape, 1000, t, -2, 4);
+    letters.forEach(function (s, i) {
+      s.dataset.base = "translateY(" + s.dataset.dy + "px)";
+      slap(s, 1350 + i * STEP, t, +s.dataset.rot, 10);
+    });
+    nameBox.style.visibility = "visible";
+    var tr = 1350 + letters.length * STEP + 150;
+    slide(role, tr, t, .6, 4);
+    // hold, then peel away from 6.6 s; the last 0.6 s is the clean background
+    out(role, 6600, t); out(nameBox, 6700, t); out(tape, 6800, t); out(issue, 6850, t); out(backing, 6950, t);
+    if (t < 6700) nameBox.style.transform = "";
+  }
+
+  SceneRuntime.init({ durationSeconds: 8, fps: 30, width: 1920, height: 1080, holdMs: 5000, onSeek: onSeek });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morrow Clay - Hand-thrown stoneware</title>
+<meta name="description" content="Hand-thrown stoneware from a two-person studio by the sea, fired for thirty hours in a wood kiln.">
+<!--
+  Worked example for the one-line parallax landing page.
+  Brand, copy and photos are fictional. Copy this file next to an assets/ folder and a fonts/ folder.
+  Section order (do not reorder): nav, hero, material, manifesto, anatomy, collection, enquire, footer.
+  Change: copy, photos, data-theme (dusk | linen | moss) and the --accent token. Keep every measurement.
+-->
+<style>
+@font-face { font-family: "Display"; src: url("fonts/italiana-400.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Text"; src: url("fonts/manrope-400.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Text"; src: url("fonts/manrope-600.woff2") format("woff2"); font-weight: 600; font-display: block; }
+
+:root {
+  --bg: #0B0D0F; --surface: #111417; --ink: #ECE6DC; --muted: #9D978D; --line: rgba(236,230,220,.14);
+  --accent: #C9B79C; --scrim: 11,13,15; --photo-tone: brightness(.78) saturate(.92);
+  --dur-fast: 200ms; --dur-nav: 400ms; --dur-reveal: 800ms; --dur-zoom: 900ms;
+  --ease: cubic-bezier(.2,.7,.1,1);
+  --pad: clamp(20px, 4.4vw, 64px);
+}
+[data-theme="linen"] { --bg: #EEEAE3; --surface: #E5E0D7; --ink: #1C1B18; --muted: #6A645A; --line: rgba(28,27,24,.16); --accent: #8A6F4E; --scrim: 238,234,227; --photo-tone: brightness(.98) saturate(.9); }
+[data-theme="moss"] { --bg: #0D120F; --surface: #131A15; --ink: #E4E7DC; --muted: #98A091; --line: rgba(228,231,220,.14); --accent: #AEB98E; --scrim: 13,18,15; --photo-tone: brightness(.76) saturate(.85); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font: 400 15px/1.7 "Text", system-ui, sans-serif; overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+.display { font-family: "Display", Georgia, serif; font-weight: 400; letter-spacing: -.055em; line-height: 1.04; }
+.kicker { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.wrap { width: min(960px, 100% - 2 * var(--pad)); margin-inline: auto; }
+.photo { position: absolute; inset: 0; overflow: hidden; }
+.photo img, .photo .plate { position: absolute; left: 0; top: -9%; width: 100%; height: 118%; object-fit: cover; filter: var(--photo-tone); will-change: transform; }
+.frame .plate { position: absolute; inset: 0; transition: transform var(--dur-zoom) var(--ease); }
+.plate { background: radial-gradient(120% 90% at 30% 35%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 60%), linear-gradient(160deg, var(--surface), var(--bg)); }
+svg.icon { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* nav: transparent over the hero, solid after 80 px of scroll */
+.nav { position: fixed; inset: 0 0 auto; height: 56px; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--pad); transition: background var(--dur-nav) var(--ease), border-color var(--dur-nav) var(--ease); border-bottom: 1px solid transparent; }
+.nav.is-solid { background: rgba(var(--scrim), .92); border-color: var(--line); backdrop-filter: blur(10px); }
+.brand { display: flex; flex-direction: column; line-height: 1.15; }
+.brand b { font: 400 17px/1 "Display", serif; letter-spacing: .3em; }
+.brand small { font-size: 11px; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+.nav ul { list-style: none; display: flex; gap: 36px; }
+.nav ul a, .nav .cta { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--ink); opacity: .78; transition: opacity var(--dur-fast); }
+.nav ul a:hover, .nav .cta:hover, .nav a:focus-visible { opacity: 1; }
+.nav .cta { justify-self: end; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+
+/* hero */
+.hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(var(--scrim),.92) 0%, rgba(var(--scrim),.25) 42%, rgba(var(--scrim),0) 70%); }
+.hero-copy { position: absolute; z-index: 2; left: var(--pad); bottom: 64px; max-width: 520px; }
+.hero h1 { font-size: 68px; margin: 18px 0 20px; }
+.hero p { font-size: 14px; line-height: 1.65; max-width: 380px; color: color-mix(in srgb, var(--ink) 82%, transparent); }
+.scroll-cue { position: absolute; z-index: 2; right: var(--pad); bottom: 64px; display: flex; align-items: center; gap: 12px; }
+.scroll-cue i { display: block; width: 48px; height: 1px; background: var(--muted); }
+
+/* material: sticky full-bleed photo, headline right-aligned */
+.material { position: relative; height: 150svh; }
+.material .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.material .stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, rgba(var(--scrim),.85), rgba(var(--scrim),.1) 60%); }
+.material-copy { position: absolute; z-index: 2; right: var(--pad); top: 50%; transform: translateY(-50%); max-width: 600px; text-align: right; }
+.material h2 { font-size: 56px; margin: 16px 0 18px; }
+.material p { font-size: 14px; color: color-mix(in srgb, var(--ink) 80%, transparent); max-width: 400px; margin-left: auto; }
+
+/* manifesto */
+.manifesto { padding: 160px 0 140px; }
+.manifesto .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; }
+.manifesto h2 { font-size: 40px; margin-top: 18px; }
+.manifesto .body p + p { margin-top: 18px; color: var(--muted); font-size: 14px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.stats b { display: block; font: 400 30px/1.1 "Display", serif; }
+.stats span { display: block; margin-top: 8px; }
+
+/* anatomy: photo with hotspots */
+.anatomy { padding: 120px 0; background: var(--surface); }
+.anatomy .head { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: end; margin-bottom: 48px; }
+.anatomy h2 { font-size: 40px; margin-top: 18px; }
+.anatomy .head p { color: var(--muted); font-size: 14px; }
+.figure { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.hotspot { position: absolute; z-index: 3; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 1px solid var(--ink); background: rgba(var(--scrim), .55); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform var(--dur-fast) var(--ease), background var(--dur-fast); }
+.hotspot svg { width: 12px; height: 12px; transition: transform var(--dur-fast) var(--ease); }
+.hotspot:hover { transform: scale(1.12); }
+.hotspot[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+.hotspot[aria-expanded="true"] svg { transform: rotate(45deg); }
+.note { position: absolute; z-index: 4; width: 240px; padding: 16px 18px; background: rgba(var(--scrim), .94); border: 1px solid var(--line); font-size: 13px; line-height: 1.6; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity var(--dur-fast), transform var(--dur-fast) var(--ease); }
+.note b { display: block; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.note.is-open { opacity: 1; transform: none; pointer-events: auto; }
+
+/* collection */
+.collection { padding: 140px 0; }
+.collection .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+.card { display: block; }
+.card .frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface); }
+.card .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-tone); transition: transform var(--dur-zoom) var(--ease); }
+.card:hover .frame > *, .card:focus-visible .frame > *, .card.is-hover .frame > * { transform: scale(1.04); }
+.card h3 { font: 400 22px/1.2 "Display", serif; margin-top: 18px; }
+.card .meta { display: flex; justify-content: space-between; margin-top: 6px; }
+.card .more { display: inline-flex; align-items: center; gap: 8px; opacity: 0; transform: translateX(-6px); transition: opacity var(--dur-fast), transform var(--dur-fast) var(--ease); }
+.card:hover .more, .card:focus-visible .more, .card.is-hover .more { opacity: 1; transform: none; }
+
+/* enquire */
+.enquire { padding: 140px 0 120px; border-top: 1px solid var(--line); text-align: center; }
+.enquire h2 { font-size: 48px; margin: 18px 0 14px; }
+.enquire > .wrap > p { color: var(--muted); font-size: 14px; max-width: 460px; margin: 0 auto; }
+form { display: flex; gap: 12px; max-width: 520px; margin: 40px auto 0; }
+input { flex: 1; height: 52px; padding: 0 18px; background: transparent; border: 1px solid var(--line); color: var(--ink); font: 400 14px "Text", sans-serif; border-radius: 0; transition: border-color var(--dur-fast); }
+input::placeholder { color: var(--muted); }
+input:focus { border-color: var(--ink); outline: none; }
+form.is-invalid input { border-color: #C4705A; }
+button.send { height: 52px; padding: 0 26px; border: 0; background: var(--ink); color: var(--bg); font: 600 11px "Text", sans-serif; letter-spacing: .22em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: opacity var(--dur-fast); }
+button.send:hover { opacity: .86; }
+.form-msg { min-height: 24px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+form.is-invalid + .form-msg { color: #C4705A; }
+.footer { padding: 36px var(--pad); display: flex; justify-content: space-between; border-top: 1px solid var(--line); }
+
+/* reveal: only when motion is allowed */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease); }
+  [data-reveal].is-in { opacity: 1; transform: none; }
+  [data-reveal="2"] { transition-delay: 120ms; }
+  [data-reveal="3"] { transition-delay: 240ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation: none !important; }
+  .photo img, .photo .plate { transform: none !important; }
+}
+
+/* phone */
+@media (max-width: 720px) {
+  .nav { height: 52px; grid-template-columns: 1fr auto; }
+  .nav ul { display: none; }
+  .hero { min-height: 620px; }
+  .hero-copy { bottom: 88px; right: var(--pad); }
+  .hero h1 { font-size: 40px; }
+  .scroll-cue { left: var(--pad); right: auto; bottom: 36px; }
+  .material { height: 130svh; }
+  .material-copy { left: var(--pad); text-align: left; top: auto; bottom: 72px; transform: none; }
+  .material p { margin-left: 0; }
+  .material .stage::after { background: linear-gradient(to top, rgba(var(--scrim),.9), rgba(var(--scrim),.1) 65%); }
+  .material h2 { font-size: 34px; }
+  .manifesto { padding: 96px 0; }
+  .manifesto .wrap, .anatomy .head { grid-template-columns: 1fr; gap: 32px; }
+  .manifesto h2, .anatomy h2 { font-size: 30px; }
+  .stats { gap: 12px; }
+  .stats b { font-size: 24px; }
+  .anatomy { padding: 88px 0; }
+  .figure { aspect-ratio: 4 / 5; }
+  .note { width: auto; left: 16px !important; right: 16px; top: auto !important; bottom: 16px; }
+  .collection { padding: 96px 0; }
+  .collection .row { grid-template-columns: 1fr; gap: 40px; }
+  .card .more { opacity: 1; transform: none; }
+  .enquire { padding: 96px 0; }
+  .enquire h2 { font-size: 34px; }
+  form { flex-direction: column; }
+  .footer { flex-direction: column; gap: 10px; }
+}
+</style>
+<style id="local-navigation-style">html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head>
+<body>
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><b>MORROW</b><small>Clay studio by the sea</small></a>
+  <ul>
+    <li><a href="#material">Material</a></li>
+    <li><a href="#manifesto">Studio</a></li>
+    <li><a href="#anatomy">The firing</a></li>
+    <li><a href="#collection">Collection</a></li>
+  </ul>
+  <a class="cta" href="#enquire">Visit the studio</a>
+</header>
+
+<main id="top">
+  <section class="hero" id="section-1">
+    <div class="photo"><img data-parallax="0.18" src="assets/hero.jpg" alt="Stoneware bowls and a tall vase on an oak table by a garden window"></div>
+    <div class="hero-copy">
+      <p class="kicker" data-reveal>Hand-thrown stoneware</p>
+      <h1 class="display" data-reveal="2">Shaped by hand.<br>Finished by fire.</h1>
+      <p data-reveal="3">Two potters, one wood kiln and the ash of the coast. Every piece is thrown, trimmed and glazed in the same small room by the sea.</p>
+    </div>
+    <p class="scroll-cue kicker">Scroll to explore <i></i></p>
+  </section>
+
+  <section class="material" id="material">
+    <div class="stage">
+      <div class="photo"><img data-parallax="0.12" src="assets/detail.jpg" alt="Close-up of oat glaze breaking over speckled clay"></div>
+      <div class="material-copy">
+        <p class="kicker" data-reveal>Glaze from local ash</p>
+        <h2 class="display" data-reveal="2">No two rims<br>break the same way.</h2>
+        <p data-reveal="3">We mix every glaze from wood ash gathered on the shore. It pools in the throwing rings and breaks thin at the edge, so each bowl keeps a record of the fire.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="manifesto" id="manifesto">
+    <div class="wrap">
+      <div>
+        <p class="kicker" data-reveal>I. The studio</p>
+        <h2 class="display" data-reveal="2">We leave the marks of making where you can see them.</h2>
+      </div>
+      <div class="body">
+        <p data-reveal>Morrow is a two-person studio on a quiet stretch of coast. We throw in small runs, let the clay rest, and fire everything together in one long burn.</p>
+        <p data-reveal="2">Nothing is cast or pressed. Trimming lines, finger marks and the flash of the flame stay on the surface, because they are the reason the piece exists.</p>
+        <div class="stats" data-reveal="3">
+          <div><b>2 potters</b><span class="kicker">Whole team</span></div>
+          <div><b>30 hours</b><span class="kicker">Each firing</span></div>
+          <div><b>1 kiln</b><span class="kicker">Wood-fired</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="anatomy" id="anatomy">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker" data-reveal>II. The firing</p>
+          <h2 class="display" data-reveal="2">Thirty hours inside the kiln</h2>
+        </div>
+        <p data-reveal="3">Tap a marker to see what happens at each stage of the burn.</p>
+      </div>
+      <div class="figure" data-reveal>
+        <div class="photo"><img data-parallax="0.08" src="assets/process.jpg" alt="Bisque cups drying on boards in front of a glowing wood kiln"></div>
+        <button class="hotspot" style="left:44%;top:68%" aria-expanded="false" aria-controls="n1" aria-label="Drying"><svg class="icon" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+        <button class="hotspot" style="left:84%;top:36%" aria-expanded="false" aria-controls="n2" aria-label="The kiln"><svg class="icon" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+        <div class="note" id="n1" style="left:47%;top:44%"><b>01 Drying</b>Cups rest on boards for two weeks before the first bisque firing.</div>
+        <div class="note" id="n2" style="left:58%;top:46%"><b>02 The burn</b>Thirty hours of wood. Ash lands on the shoulders and melts into glaze.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="collection" id="collection">
+    <div class="wrap">
+      <p class="kicker" data-reveal>III. Collection</p>
+      <h2 class="display" style="font-size:40px;margin-top:18px" data-reveal="2">The current run</h2>
+      <div class="row">
+        <a class="card" href="#enquire" data-reveal><div class="frame"><img src="assets/hero.jpg" style="object-position:30% 60%" alt="Oat bowl"></div><h3>Oat bowl</h3><p class="meta kicker"><span>Stoneware</span><span class="more">View <svg class="icon" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></p></a>
+        <a class="card" href="#enquire" data-reveal="2"><div class="frame"><img src="assets/detail.jpg" style="object-position:40% 50%" alt="Ash rim plate"></div><h3>Ash rim plate</h3><p class="meta kicker"><span>Ash glaze</span><span class="more">View <svg class="icon" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></p></a>
+        <a class="card" href="#enquire" data-reveal="3"><div class="frame"><img src="assets/process.jpg" style="object-position:62% 70%" alt="Kiln cup"></div><h3>Kiln cup</h3><p class="meta kicker"><span>Wood-fired</span><span class="more">View <svg class="icon" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="enquire" id="enquire">
+    <div class="wrap">
+      <p class="kicker" data-reveal>Open days</p>
+      <h2 class="display" data-reveal="2">Come and watch a firing.</h2>
+      <p data-reveal="3">Leave your email and we will write before the next kiln is lit.</p>
+      <form id="form" novalidate>
+        <input id="email" type="email" placeholder="Your email" aria-label="Your email">
+        <button class="send" type="submit">Notify me <svg class="icon" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+      </form>
+      <p class="form-msg" id="msg" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+<footer class="footer kicker"><span>Morrow Clay</span><span>Placeholder copy - replace before publishing</span></footer>
+
+<script>
+(() => {
+  const q = new URLSearchParams(location.search).get('theme');
+  if (q) document.documentElement.dataset.theme = q;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = document.getElementById('nav');
+
+  // reveal on scroll
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('[data-reveal]').forEach((el) => reduce ? el.classList.add('is-in') : io.observe(el));
+
+  // parallax: each layer moves by factor x its distance from the viewport center
+  const layers = [...document.querySelectorAll('[data-parallax]')];
+  const frame = () => {
+    nav.classList.toggle('is-solid', scrollY > 80);
+    if (!reduce) for (const el of layers) {
+      const r = el.parentElement.getBoundingClientRect();
+      const d = (r.top + r.height / 2) - innerHeight / 2;
+      el.style.transform = `translate3d(0, ${(-d * parseFloat(el.dataset.parallax)).toFixed(1)}px, 0)`;
+    }
+  };
+  let ticking = false;
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; frame(); }); } }, { passive: true });
+  addEventListener('resize', frame);
+  frame();
+
+  // hotspots: one note open at a time; Escape or a second tap closes it
+  const spots = [...document.querySelectorAll('.hotspot')];
+  const closeAll = () => spots.forEach((s) => { s.setAttribute('aria-expanded', 'false'); document.getElementById(s.getAttribute('aria-controls')).classList.remove('is-open'); });
+  spots.forEach((s) => s.addEventListener('click', () => {
+    const open = s.getAttribute('aria-expanded') === 'true';
+    closeAll();
+    if (!open) { s.setAttribute('aria-expanded', 'true'); document.getElementById(s.getAttribute('aria-controls')).classList.add('is-open'); }
+  }));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+
+  // form: validates locally; nothing is sent anywhere
+  const form = document.getElementById('form'), email = document.getElementById('email'), msg = document.getElementById('msg');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+    form.classList.toggle('is-invalid', !ok);
+    form.classList.toggle('is-sent', ok);
+    msg.textContent = ok ? 'Thank you. We will write before the next firing.' : 'Please enter a full email address.';
+  });
+  email.addEventListener('input', () => { form.classList.remove('is-invalid'); msg.textContent = ''; });
+
+  // interaction states for scripts/check-page.mjs: each must trigger and reset
+  const card = document.querySelector('.card');
+  window.__pageStates = [
+    { name: 'nav turns solid after scroll', trigger: () => { scrollTo(0, 400); frame(); }, isOn: () => nav.classList.contains('is-solid'), reset: () => { scrollTo(0, 0); frame(); } },
+    { name: 'hotspot opens its note', trigger: () => spots[0].click(), isOn: () => document.getElementById('n1').classList.contains('is-open'), reset: () => spots[0].click() },
+    { name: 'card hover zooms the photo', trigger: () => card.classList.add('is-hover'), isOn: () => new DOMMatrix(getComputedStyle(card.querySelector('.frame > *')).transform).a > 1.01, reset: () => card.classList.remove('is-hover') },
+    { name: 'form rejects a bad email', trigger: () => { email.value = 'hello@'; form.requestSubmit(); }, isOn: () => form.classList.contains('is-invalid'), reset: () => { email.value = ''; email.dispatchEvent(new Event('input')); } },
+    { name: 'form accepts a good email', trigger: () => { email.value = 'you@example.com'; form.requestSubmit(); }, isOn: () => form.classList.contains('is-sent') && msg.textContent.length > 0, reset: () => { email.value = ''; form.classList.remove('is-sent'); email.dispatchEvent(new Event('input')); } },
+  ];
+})();
+</script>
+</body>
+</html>

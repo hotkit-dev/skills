@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "skill": "cutout-lower-third",
+  "template": {
+    "en": "Use cutout-lower-third to make a name strip: name = {name}, role = {role}, topic = {topic}, issue or episode tag = {issue}, background = {theme}",
+    "zh": "用 cutout-lower-third 做一条剪贴风姓名条：姓名={name}，身份头衔={role}，话题={topic}，期数标签={issue}，背景={theme}"
+  },
+  "slots": [
+    {
+      "id": "name",
+      "bind": "slot:name",
+      "kind": "text",
+      "required": true,
+      "label": {"en": "Person's name", "zh": "人名"},
+      "help": {"en": "The speaker's name, spelled out letter by letter on cut-out paper scraps in the middle of the strip; capitals are kept as typed", "zh": "出镜人的名字，一个字母一张剪报纸片拼出来，放在姓名条中间；大小写按你写的保留"},
+      "blank": {"en": "the person's name", "zh": "人名（英文）"},
+      "example": {"en": "Maya Okafor", "zh": "Maya Okafor"},
+      "limits": {"max_chars": 20}
+    },
+    {
+      "id": "role",
+      "bind": "slot:role",
+      "kind": "text",
+      "required": true,
+      "label": {"en": "Role or title", "zh": "身份头衔"},
+      "help": {"en": "What the person does, on the torn white strip under the name", "zh": "这个人是做什么的，放在名字下面那条撕边白纸上"},
+      "blank": {"en": "role or title", "zh": "身份或头衔"},
+      "example": {"en": "Ceramicist and studio founder", "zh": "Ceramicist and studio founder"},
+      "limits": {"max_chars": 48}
+    },
+    {
+      "id": "topic",
+      "bind": "slot:topic",
+      "kind": "text",
+      "required": true,
+      "label": {"en": "Topic line", "zh": "话题"},
+      "help": {"en": "What this video or episode is about, on the tape strip above the name (shown in capitals)", "zh": "这支影片或这一集讲什么，放在名字上方的胶带条上（自动转大写）"},
+      "blank": {"en": "topic of the video", "zh": "影片话题"},
+      "example": {"en": "On making things by hand", "zh": "On making things by hand"},
+      "limits": {"max_chars": 40}
+    },
+    {
+      "id": "issue",
+      "bind": "slot:issue",
+      "kind": "text",
+      "required": true,
+      "label": {"en": "Issue or episode tag", "zh": "期数标签"},
+      "help": {"en": "A very short tag such as Ep. 42 or No. 06, on the round sticker at the left", "zh": "很短的期数标记，比如 Ep. 42 或 No. 06，放在左边的圆形贴纸上"},
+      "blank": {"en": "e.g. Ep. 42", "zh": "如 Ep. 42"},
+      "example": {"en": "No. 06", "zh": "No. 06"},
+      "limits": {"max_chars": 7}
+    },
+    {
+      "id": "theme",
+      "bind": "option:--theme",
+      "kind": "choice",
+      "required": false,
+      "default": "kraft",
+      "label": {"en": "Background", "zh": "背景"},
+      "help": {"en": "Kraft: brown collage backdrop with a red sticker and yellow tape. Green screen: flat #00B140 green to key out in your editor and lay the strip over your own footage. Zine: light paper with a blue sticker and pink tape", "zh": "牛皮纸：棕色拼贴底，红贴纸黄胶带；绿幕：纯 #00B140 绿底，在剪辑软件里抠掉就能叠在你自己的画面上；小志：浅色纸底，蓝贴纸粉胶带"},
+      "blank": {"en": "kraft / green screen / zine", "zh": "牛皮纸/绿幕/小志"},
+      "example": {"en": "kraft", "zh": "牛皮纸"},
+      "limits": {"options": [
+        {"value": "kraft", "label": {"en": "kraft (collage backdrop)", "zh": "牛皮纸（拼贴底）"}},
+        {"value": "chroma", "label": {"en": "green screen (to key over footage)", "zh": "绿幕（抠像叠到画面上）"}},
+        {"value": "zine", "label": {"en": "zine (light paper, blue and pink)", "zh": "小志（浅纸底，蓝粉配色）"}}
+      ]}
+    },
+    {
+      "id": "accent",
+      "bind": "option:--accent",
+      "kind": "color",
+      "required": false,
+      "default": "none",
+      "label": {"en": "Brand color", "zh": "品牌色"},
+      "help": {"en": "Only if the user wants their own brand color; it recolors the round sticker and the red letter papers", "zh": "想用自己的品牌色时才填；会改掉圆贴纸和红色字母纸片的颜色"},
+      "blank": {"en": "#RRGGBB", "zh": "#RRGGBB"},
+      "example": {"en": "#2B4CC8", "zh": "#2B4CC8"},
+      "limits": {}
+    },
+    {
+      "id": "resolution",
+      "bind": "option:--resolution",
+      "kind": "choice",
+      "required": false,
+      "default": "1080p",
+      "label": {"en": "Video size", "zh": "清晰度"},
+      "help": {"en": "1080p for social posts, 4K for big screens", "zh": "发社群用 1080p，大屏幕用 4K"},
+      "blank": {"en": "1080p / 4K", "zh": "1080p/4K"},
+      "example": {"en": "1080p", "zh": "1080p"},
+      "limits": {"options": [
+        {"value": "1080p", "label": {"en": "1080p", "zh": "1080p"}},
+        {"value": "4k", "label": {"en": "4K", "zh": "4K"}}
+      ]}
+    }
+  ],
+  "ask_notes": [
+    "Use the person's real name, role and topic exactly as the user gives them, including the capitalization of the name; never invent or correct them.",
+    "The bundled typefaces cover Latin letters only. If the user writes a line in Chinese, Japanese or another non-Latin script, say so and ask for a Latin-letter version; do not translate it yourself.",
+    "One strip per person: if the user names several people, render one strip each.",
+    "If the strip goes over the user's own footage, suggest the green screen background and tell them to key out #00B140 in their editor. With the green screen, do not accept a green brand color: it would be keyed out too.",
+    "The render route (built-in or HyperFrames) is not a fill-in item: use the built-in renderer unless the user asks for HyperFrames."
+  ],
+  "internal": []
+}

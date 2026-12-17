@@ -1,0 +1,29 @@
+Hotkit Skill License
+
+Copyright (c) 2026 POPINSPIRE PTY LTD (Hotkit, https://hotkit.dev)
+
+The skills in this repository are licensed under the Hotkit License
+(https://hotkit.dev/license), summarised here:
+
+Your permission
+You may install, use and edit these skills for personal purposes or your own
+internal business work, and use the outputs you generate commercially,
+including in client deliverables. This permission does not transfer ownership
+of the skills.
+
+No redistribution
+Do not resell, share, sublicense, publish or redistribute the skills
+themselves, their instructions, scripts or bundled references as a pack or
+competing product. Installing them from this repository, forking it on GitHub
+to install or contribute, and linking to it are fine. Commercial use of your
+outputs is separate from redistribution of the skill files.
+
+Remakes and third-party material
+Remake skills credit the original creator as inspiration and do not include
+the original work. That credit does not imply endorsement or a license to the
+original. Third-party fonts and other bundled components keep their own
+included license terms (see each skill's references/third-party-notices.md
+and *-OFL.txt files); this license does not override them.
+
+The skills are provided "as is", without warranty of any kind. Review scripts
+before running them.

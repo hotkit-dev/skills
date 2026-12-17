@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "hotkit",
+  "owner": {
+    "name": "Hotkit",
+    "url": "https://hotkit.dev"
+  },
+  "description": "Free visual-style skills from Hotkit: motion, video and landing pages.",
+  "plugins": [
+    {
+      "name": "hotkit-free",
+      "source": "./",
+      "description": "Five free Hotkit skills: Shape to UI States, One Line City Reveal, Swiss Type Slam, Cutout Lower Third and One-Line Parallax Landing Page."
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "schema": 1,
+  "skill": "swiss-type-slam",
+  "template": {
+    "en": "Use swiss-type-slam to make a type slam: line 1 = {line-1}, line 2 = {line-2}, line 3 = {line-3}, line 4 = {line-4}, initial in the square = {mark}, sub line = {sub}, color = {theme}",
+    "zh": "用 swiss-type-slam 做瑞士风大字动画：第1行={line-1}，第2行={line-2}，第3行={line-3}，第4行={line-4}，方块里的字母={mark}，副文={sub}，颜色={theme}"
+  },
+  "slots": [
+    {
+      "id": "line-1",
+      "bind": "slot:line-1",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Line 1",
+        "zh": "第 1 行大字"
+      },
+      "help": {
+        "en": "First word or short phrase of the statement",
+        "zh": "主张的第 1 个词或短语"
+      },
+      "blank": {
+        "en": "one word",
+        "zh": "一个词"
+      },
+      "example": {
+        "en": "Every",
+        "zh": "Every"
+      },
+      "limits": {
+        "max_chars": 9
+      }
+    },
+    {
+      "id": "line-2",
+      "bind": "slot:line-2",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Line 2",
+        "zh": "第 2 行大字"
+      },
+      "help": {
+        "en": "Second word or short phrase",
+        "zh": "第 2 个词或短语"
+      },
+      "blank": {
+        "en": "one word",
+        "zh": "一个词"
+      },
+      "example": {
+        "en": "frame",
+        "zh": "frame"
+      },
+      "limits": {
+        "max_chars": 9
+      }
+    },
+    {
+      "id": "line-3",
+      "bind": "slot:line-3",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Line 3",
+        "zh": "第 3 行大字"
+      },
+      "help": {
+        "en": "Third word or short phrase",
+        "zh": "第 3 个词或短语"
+      },
+      "blank": {
+        "en": "one word",
+        "zh": "一个词"
+      },
+      "example": {
+        "en": "is",
+        "zh": "is"
+      },
+      "limits": {
+        "max_chars": 9
+      }
+    },
+    {
+      "id": "line-4",
+      "bind": "slot:line-4",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Line 4",
+        "zh": "第 4 行大字"
+      },
+      "help": {
+        "en": "Last word or short phrase, drawn in the accent color",
+        "zh": "最后一个词或短语，用强调色显示"
+      },
+      "blank": {
+        "en": "one word",
+        "zh": "一个词"
+      },
+      "example": {
+        "en": "designed.",
+        "zh": "designed."
+      },
+      "limits": {
+        "max_chars": 9
+      }
+    },
+    {
+      "id": "mark",
+      "bind": "slot:mark",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Initial in the square",
+        "zh": "方块里的字母"
+      },
+      "help": {
+        "en": "One or two characters in the colored square, such as your initial",
+        "zh": "彩色方块里的 1 到 2 个字符，比如品牌首字母"
+      },
+      "blank": {
+        "en": "1 or 2 letters",
+        "zh": "1 到 2 个字母"
+      },
+      "example": {
+        "en": "A",
+        "zh": "A"
+      },
+      "limits": {
+        "max_chars": 2
+      }
+    },
+    {
+      "id": "sub",
+      "bind": "slot:sub",
+      "kind": "text",
+      "required": true,
+      "label": {
+        "en": "Sub line",
+        "zh": "副文"
+      },
+      "help": {
+        "en": "One or two short sentences under the rule",
+        "zh": "横线下方的一两句短说明"
+      },
+      "blank": {
+        "en": "one or two short sentences",
+        "zh": "一两句短说明"
+      },
+      "example": {
+        "en": "A studio for brands that move. Typography, grids and motion, built on the beat.",
+        "zh": "A studio for brands that move. Typography, grids and motion, built on the beat."
+      },
+      "limits": {
+        "max_chars": 140
+      }
+    },
+    {
+      "id": "tag-left",
+      "bind": "slot:tag-left",
+      "kind": "text",
+      "required": false,
+      "default": "A-01 / Motion",
+      "label": {
+        "en": "Left corner tag",
+        "zh": "左角标签"
+      },
+      "help": {
+        "en": "Small tag in the left corner",
+        "zh": "左边角落的小标签"
+      },
+      "blank": {
+        "en": "left tag",
+        "zh": "左角标签"
+      },
+      "example": {
+        "en": "A-01 / Motion",
+        "zh": "A-01 / Motion"
+      },
+      "limits": {
+        "max_chars": 36
+      }
+    },
+    {
+      "id": "tag-right",
+      "bind": "slot:tag-right",
+      "kind": "text",
+      "required": false,
+      "default": "120 BPM",
+      "label": {
+        "en": "Right corner tag",
+        "zh": "右角标签"
+      },
+      "help": {
+        "en": "Small tag in the right corner",
+        "zh": "右边角落的小标签"
+      },
+      "blank": {
+        "en": "right tag",
+        "zh": "右角标签"
+      },
+      "example": {
+        "en": "120 BPM",
+        "zh": "120 BPM"
+      },
+      "limits": {
+        "max_chars": 36
+      }
+    },
+    {
+      "id": "theme",
+      "bind": "option:--theme",
+      "kind": "choice",
+      "required": false,
+      "default": "paper",
+      "label": {
+        "en": "Color",
+        "zh": "颜色"
+      },
+      "help": {
+        "en": "Black type on warm paper with a red accent; light type on black with a red accent; or dark navy type on cool gray with a cobalt blue accent",
+        "zh": "米色纸底黑字配红色 / 黑底浅色字配红色 / 冷灰底深蓝字配钴蓝"
+      },
+      "blank": {
+        "en": "paper / night / blue",
+        "zh": "纸白/黑夜/钴蓝"
+      },
+      "example": {
+        "en": "paper",
+        "zh": "纸白"
+      },
+      "limits": {
+        "options": [
+          {
+            "value": "cobalt",
+            "label": {
+              "en": "blue",
+              "zh": "钴蓝"
+            }
+          },
+          {
+            "value": "night",
+            "label": {
+              "en": "night",
+              "zh": "黑夜"
+            }
+          },
+          {
+            "value": "paper",
+            "label": {
+              "en": "paper",
+              "zh": "纸白"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "accent",
+      "bind": "option:--accent",
+      "kind": "color",
+      "required": false,
+      "default": "none",
+      "label": {
+        "en": "Brand color for the accent",
+        "zh": "强调品牌色"
+      },
+      "help": {
+        "en": "Only if the user wants their own brand color for the square and the last line",
+        "zh": "想用自己的品牌色显示方块和最后一行时才填"
+      },
+      "blank": {
+        "en": "#RRGGBB",
+        "zh": "#RRGGBB"
+      },
+      "example": {
+        "en": "#1E3A8A",
+        "zh": "#1E3A8A"
+      },
+      "limits": {}
+    },
+    {
+      "id": "resolution",
+      "bind": "option:--resolution",
+      "kind": "choice",
+      "required": false,
+      "default": "1080p",
+      "label": {
+        "en": "Video size",
+        "zh": "清晰度"
+      },
+      "help": {
+        "en": "1080p for social posts, 4K for big screens",
+        "zh": "发社群用 1080p，大屏幕用 4K"
+      },
+      "blank": {
+        "en": "1080p / 4K",
+        "zh": "1080p/4K"
+      },
+      "example": {
+        "en": "1080p",
+        "zh": "1080p"
+      },
+      "limits": {
+        "options": [
+          {
+            "value": "1080p",
+            "label": {
+              "en": "1080p",
+              "zh": "1080p"
+            }
+          },
+          {
+            "value": "4k",
+            "label": {
+              "en": "4K",
+              "zh": "4K"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "ask_notes": [
+    "The bundled typefaces cover Latin letters only and the four lines are set in uppercase. If the user writes a line in Chinese, Japanese or another non-Latin script, say so and ask for an English (Latin-letter) version; do not translate their words yourself.",
+    "Each of the four lines holds one word or a very short phrase (up to 9 characters; wide letters such as W and M fill it faster). If the user gives a sentence, propose how to split it into four lines and ask.",
+    "Never invent facts, client names or claims for the sub line; use only what the user gave you.",
+    "The render route (built-in or HyperFrames) is not a fill-in item: use the built-in renderer unless the user asks for HyperFrames."
+  ],
+  "internal": []
+}

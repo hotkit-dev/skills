@@ -1,0 +1,61 @@
+{
+  "title": "Cutout Lower Third",
+  "durationSeconds": 8,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "checkAt": [
+    3500,
+    5000
+  ],
+  "slots": {
+    "issue": "No. 06",
+    "topic": "On making things by hand",
+    "name": "Maya Okafor",
+    "role": "Ceramicist and studio founder"
+  },
+  "limits": {
+    "issue": 7,
+    "topic": 40,
+    "name": 20,
+    "role": 48
+  },
+  "formats": {},
+  "notes": {},
+  "defaultTheme": "kraft",
+  "themes": {
+    "kraft": {
+      "--bg": "#968873",
+      "--tex": "1",
+      "--deco": "1",
+      "--red": "#AF1920",
+      "--tape": "#E0B03A",
+      "--paper": "#F4EFE3",
+      "--ink": "#141210",
+      "--news": "#D8D2C4"
+    },
+    "chroma": {
+      "--bg": "#00B140",
+      "--tex": "0",
+      "--deco": "0",
+      "--red": "#AF1920",
+      "--tape": "#E0B03A",
+      "--paper": "#F4EFE3",
+      "--ink": "#141210",
+      "--news": "#D8D2C4"
+    },
+    "zine": {
+      "--bg": "#E9E4D8",
+      "--tex": "0",
+      "--deco": "1",
+      "--red": "#2B4CC8",
+      "--tape": "#F07E9B",
+      "--paper": "#FFFFFF",
+      "--ink": "#111111",
+      "--news": "#CFC9BC"
+    }
+  },
+  "accentMap": {
+    "--red": 0
+  }
+}
